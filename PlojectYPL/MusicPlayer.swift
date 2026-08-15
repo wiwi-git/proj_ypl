@@ -100,9 +100,8 @@ class MusicPlayer : NSObject, ObservableObject {
           new < musicData.count else { return }
     currentIndex = new
   }
-  
-  func loadList() { 
     
+  func loadList() { 
     let fileManager = FileManager.default
     let documentsUrl: URL = fileManager.urls(for: .documentDirectory, in: .userDomainMask)[0]
     let filePath: URL = documentsUrl.appendingPathComponent("ypl_music")

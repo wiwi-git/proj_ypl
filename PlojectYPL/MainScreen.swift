@@ -7,22 +7,38 @@
 
 import SwiftUI
 extension NSNotification.Name {
-  static let changedContInfo = NSNotification.Name(rawValue: "changed_cont_info")
+    static let changedContInfo = NSNotification.Name(rawValue: "changed_cont_info")
+}
+
+enum Screen {
+    case download
+//    case setting
 }
 
 struct MainScreen: View {
-  @StateObject var player: MusicPlayer = .init()
-  
-  var body: some View {
-    VStack(spacing: 0) {
-      PlayListView()
-      ControllBarView()
+    @StateObject var player: MusicPlayer = .init()
+    @State private var path = NavigationPath()
+    
+    var body: some View {
+        NavigationStack(path: $path) {
+            VStack(spacing: 0) {
+                PlayListView(path: $path)
+                ControllBarView(path: $path)
+            }
+            .navigationDestination(for: Screen.self) { screen in
+                switch screen {
+                case .download:
+                    DownloadView()
+//                case .setting:
+                }
+            } // navigationDestination
+        }// NavigationStack
+        .toast()
+        .environmentObject(player)
     }
-    .environmentObject(player)
-  }
 }
 
 #Preview {
-  MainScreen()
+    MainScreen()
 }
 
