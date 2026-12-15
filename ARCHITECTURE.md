@@ -24,7 +24,7 @@ flowchart TB
     subgraph Player["재생"]
         MusicPlayer["MusicPlayer<br/>@Observable, 재생 상태"]
         RemoteControl["MusicPlayer+RemoteControl<br/>잠금화면 / 제어센터"]
-        MusicLibrary["MusicLibrary<br/>ypl_music 폴더 읽기/저장"]
+        MusicLibrary["MusicLibrary<br/>Documents 폴더 읽기/저장"]
     end
 
     subgraph Download["다운로드"]
@@ -41,7 +41,7 @@ flowchart TB
     subgraph System["시스템 / 외부"]
         AVAudioPlayer
         MPCenter["MPRemoteCommandCenter<br/>MPNowPlayingInfoCenter"]
-        Docs[("Documents/ypl_music/*.mp3")]
+        Docs[("Documents/*.mp3")]
         Server[["downloader 서버"]]
     end
 
@@ -64,7 +64,7 @@ flowchart TB
 
 **의존 방향 규칙**
 - 화면 → 모델 방향으로만 참조한다. 모델(`MusicPlayer`, `DownloadViewModel`)은 SwiftUI 뷰를 모른다.
-- 플레이어와 다운로드는 서로 직접 참조하지 않는다. **둘 사이의 접점은 `MusicLibrary`(폴더) 하나뿐**이다.
+- 플레이어와 다운로드는 서로 직접 참조하지 않는다. **둘 사이의 접점은 `MusicLibrary`(Documents 폴더) 하나뿐**이다.
   다운로드가 파일을 폴더에 넣으면, 라이브러리 화면이 다시 나타날 때(`.task`)나 당겨서 새로고침할 때 목록에 반영된다.
 
 ---
@@ -139,7 +139,7 @@ sequenceDiagram
     FD->>S: POST music-download/download
     FD-->>VM: 진행률 콜백 → phase = .downloading(progress)
     FD-->>VM: 임시 파일 URL
-    VM->>L: importFile(title) → ypl_music/제목.mp3
+    VM->>L: importFile(title) → Documents/제목.mp3
     Note over VM: phase = .completed
 ```
 
@@ -171,7 +171,8 @@ PlojectYPL/
 ├── Player/
 │   ├── Track.swift                   곡 모델 (url = id, title, artist, artwork)
 │   ├── PlayMode.swift                반복 모드 enum (title, symbolName, next)
-│   ├── MusicLibrary.swift            Documents/ypl_music 폴더 담당
+│   ├── MusicLibrary.swift            Documents 폴더 담당 (파일 앱의 "YPL" 폴더)
+│   │                                   migrateLegacyFolder : 예전 ypl_music 폴더의 파일을 Documents로 꺼냄
 │   │                                   loadTracks()  : mp3 목록 + ID3 태그 읽기, 제목순 정렬
 │   │                                   importFile()  : 받은 파일 저장 (파일명 정리, 중복 시 " (2)")
 │   ├── MusicPlayer.swift             재생 상태 (@Observable @MainActor)

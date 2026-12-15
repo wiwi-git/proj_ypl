@@ -6,20 +6,23 @@
 import AVFoundation
 import UIKit
 
-/// `Documents/ypl_music` 폴더를 다루는 곳.
+/// 앱의 `Documents` 폴더(파일 앱에서 보이는 "YPL" 폴더)를 다루는 곳.
 /// 재생 목록을 읽어오는 것과 다운로드한 파일을 저장하는 것 모두 여기를 거친다.
 enum MusicLibrary {
     static let fileExtension = "mp3"
 
-    static var directory: URL {
-        let url = URL.documentsDirectory.appending(path: "ypl_music", directoryHint: .isDirectory)
-        try? FileManager.default.createDirectory(at: url, withIntermediateDirectories: true)
-        return url
+    static var directory: URL { URL.documentsDirectory }
+
+    /// 예전 버전이 쓰던 `Documents/ypl_music`. 남아 있으면 `migrateLegacyFolder()`가 파일을 꺼낸다.
+    private static var legacyDirectory: URL {
+        URL.documentsDirectory.appending(path: "ypl_music", directoryHint: .isDirectory)
     }
 
     /// 폴더의 mp3 파일을 읽어 제목순으로 정렬해 돌려준다.
     /// 파일에 태그(제목/아티스트/앨범아트)가 있으면 그 값을, 없으면 파일 이름을 쓴다.
     static func loadTracks() async -> [Track] {
+        migrateLegacyFolder()
+
         let urls = (try? FileManager.default.contentsOfDirectory(
             at: directory,
             includingPropertiesForKeys: nil,
@@ -41,18 +44,56 @@ enum MusicLibrary {
     /// 내려받은 임시 파일을 라이브러리 폴더로 옮긴다. 같은 이름이 있으면 " (2)" 같은 번호를 붙인다.
     @discardableResult
     static func importFile(at source: URL, title: String) throws -> URL {
-        let baseName = sanitizedFileName(title)
-        var destination = directory.appending(path: "\(baseName).\(fileExtension)")
-        var counter = 2
-        while FileManager.default.fileExists(atPath: destination.path(percentEncoded: false)) {
-            destination = directory.appending(path: "\(baseName) (\(counter)).\(fileExtension)")
-            counter += 1
-        }
+        let destination = uniqueDestination(baseName: sanitizedFileName(title), extension: fileExtension)
         try FileManager.default.moveItem(at: source, to: destination)
         return destination
     }
 
     // MARK: - Private
+
+    /// `ypl_music` 안의 파일을 한 단계 위(`Documents`)로 옮기고, 비면 폴더를 지운다.
+    /// 이름이 겹치면 " (2)"를 붙여서 옮기므로 덮어쓰지 않는다.
+    private static func migrateLegacyFolder() {
+        let fileManager = FileManager.default
+        guard let files = try? fileManager.contentsOfDirectory(
+            at: legacyDirectory,
+            includingPropertiesForKeys: nil,
+            options: .skipsHiddenFiles
+        ) else { return }
+
+        for file in files {
+            let destination = uniqueDestination(
+                baseName: file.deletingPathExtension().lastPathComponent,
+                extension: file.pathExtension
+            )
+            do {
+                try fileManager.moveItem(at: file, to: destination)
+            } catch {
+                print("ypl_music 파일 이동 실패: \(file.lastPathComponent) - \(error)")
+            }
+        }
+
+        let remaining = (try? fileManager.contentsOfDirectory(
+            at: legacyDirectory,
+            includingPropertiesForKeys: nil,
+            options: .skipsHiddenFiles
+        )) ?? []
+        if remaining.isEmpty {
+            try? fileManager.removeItem(at: legacyDirectory)
+        }
+    }
+
+    /// `directory` 안에서 겹치지 않는 파일 경로. "제목.mp3"가 있으면 "제목 (2).mp3", "제목 (3).mp3" …
+    private static func uniqueDestination(baseName: String, extension ext: String) -> URL {
+        let suffix = ext.isEmpty ? "" : ".\(ext)"
+        var destination = directory.appending(path: baseName + suffix)
+        var counter = 2
+        while FileManager.default.fileExists(atPath: destination.path(percentEncoded: false)) {
+            destination = directory.appending(path: "\(baseName) (\(counter))\(suffix)")
+            counter += 1
+        }
+        return destination
+    }
 
     private static func makeTrack(from url: URL) async -> Track {
         let fileName = url.deletingPathExtension().lastPathComponent
