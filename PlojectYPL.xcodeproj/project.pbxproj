@@ -3,48 +3,33 @@
 	archiveVersion = 1;
 	classes = {
 	};
-	objectVersion = 56;
+	objectVersion = 77;
 	objects = {
 
-/* Begin PBXBuildFile section */
-		1700F5802CC968CA00B0DC61 /* MusicInfo.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1700F57F2CC968CA00B0DC61 /* MusicInfo.swift */; };
-		177DF656302CDBCD007BC1B2 /* PollingManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 177DF655302CDBC5007BC1B2 /* PollingManager.swift */; };
-		178546F42D910B510075AE57 /* ControllBarView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 178546F32D910B510075AE57 /* ControllBarView.swift */; };
-		178546F62D910BB80075AE57 /* PlayListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 178546F52D910BB80075AE57 /* PlayListView.swift */; };
-		178E8C392FFE6C8400A1CC6C /* DownloadView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 178E8C382FFE6C8400A1CC6C /* DownloadView.swift */; };
-		178E8C3B2FFE84D000A1CC6C /* DownloadManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 178E8C3A2FFE84CA00A1CC6C /* DownloadManager.swift */; };
-		179827202CF5811600492548 /* MusicPlayer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1798271F2CF5811600492548 /* MusicPlayer.swift */; };
-		179827222CF79D3900492548 /* MainScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 179827212CF79D3900492548 /* MainScreen.swift */; };
-		17B72EB02C677ACB00C2CE2A /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 17B72EAF2C677ACB00C2CE2A /* AppDelegate.swift */; };
-		17B72EB22C677ACB00C2CE2A /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 17B72EB12C677ACB00C2CE2A /* SceneDelegate.swift */; };
-		17B72EB92C677ACC00C2CE2A /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 17B72EB82C677ACC00C2CE2A /* Assets.xcassets */; };
-		17B72EBC2C677ACC00C2CE2A /* Base in Resources */ = {isa = PBXBuildFile; fileRef = 17B72EBB2C677ACC00C2CE2A /* Base */; };
-		17FEF66C3029AA300082FB73 /* ToastManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 17FEF66B3029AA2C0082FB73 /* ToastManager.swift */; };
-		17FEF66E3029AA6F0082FB73 /* URLTextFieldView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 17FEF66D3029AA6F0082FB73 /* URLTextFieldView.swift */; };
-		17FEF6703029AAC30082FB73 /* exView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 17FEF66F3029AAC20082FB73 /* exView.swift */; };
-		17FEF674302C414A0082FB73 /* DownloadInfoView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 17FEF673302C41460082FB73 /* DownloadInfoView.swift */; };
-/* End PBXBuildFile section */
-
 /* Begin PBXFileReference section */
-		1700F57F2CC968CA00B0DC61 /* MusicInfo.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MusicInfo.swift; sourceTree = "<group>"; };
-		177DF655302CDBC5007BC1B2 /* PollingManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PollingManager.swift; sourceTree = "<group>"; };
-		178546F32D910B510075AE57 /* ControllBarView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ControllBarView.swift; sourceTree = "<group>"; };
-		178546F52D910BB80075AE57 /* PlayListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlayListView.swift; sourceTree = "<group>"; };
-		178E8C382FFE6C8400A1CC6C /* DownloadView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DownloadView.swift; sourceTree = "<group>"; };
-		178E8C3A2FFE84CA00A1CC6C /* DownloadManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DownloadManager.swift; sourceTree = "<group>"; };
-		1798271F2CF5811600492548 /* MusicPlayer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MusicPlayer.swift; sourceTree = "<group>"; };
-		179827212CF79D3900492548 /* MainScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MainScreen.swift; sourceTree = "<group>"; };
 		17B72EAC2C677ACB00C2CE2A /* PlojectYPL.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = PlojectYPL.app; sourceTree = BUILT_PRODUCTS_DIR; };
-		17B72EAF2C677ACB00C2CE2A /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
-		17B72EB12C677ACB00C2CE2A /* SceneDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SceneDelegate.swift; sourceTree = "<group>"; };
-		17B72EB82C677ACC00C2CE2A /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
-		17B72EBB2C677ACC00C2CE2A /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; name = Base; path = Base.lproj/LaunchScreen.storyboard; sourceTree = "<group>"; };
-		17B72EBD2C677ACC00C2CE2A /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
-		17FEF66B3029AA2C0082FB73 /* ToastManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ToastManager.swift; sourceTree = "<group>"; };
-		17FEF66D3029AA6F0082FB73 /* URLTextFieldView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = URLTextFieldView.swift; sourceTree = "<group>"; };
-		17FEF66F3029AAC20082FB73 /* exView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = exView.swift; sourceTree = "<group>"; };
-		17FEF673302C41460082FB73 /* DownloadInfoView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DownloadInfoView.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
+
+/* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
+		17AA00012F00000000000001 /* Exceptions for "PlojectYPL" folder in "PlojectYPL" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				"Supporting Files/Info.plist",
+			);
+			target = 17B72EAB2C677ACB00C2CE2A /* PlojectYPL */;
+		};
+/* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
+
+/* Begin PBXFileSystemSynchronizedRootGroup section */
+		17AA00002F00000000000001 /* PlojectYPL */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				17AA00012F00000000000001 /* Exceptions for "PlojectYPL" folder in "PlojectYPL" target */,
+			);
+			path = PlojectYPL;
+			sourceTree = "<group>";
+		};
+/* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
 		17B72EA92C677ACB00C2CE2A /* Frameworks */ = {
@@ -60,7 +45,7 @@
 		17B72EA32C677ACB00C2CE2A = {
 			isa = PBXGroup;
 			children = (
-				17B72EAE2C677ACB00C2CE2A /* PlojectYPL */,
+				17AA00002F00000000000001 /* PlojectYPL */,
 				17B72EAD2C677ACB00C2CE2A /* Products */,
 			);
 			sourceTree = "<group>";
@@ -71,38 +56,6 @@
 				17B72EAC2C677ACB00C2CE2A /* PlojectYPL.app */,
 			);
 			name = Products;
-			sourceTree = "<group>";
-		};
-		17B72EAE2C677ACB00C2CE2A /* PlojectYPL */ = {
-			isa = PBXGroup;
-			children = (
-				177DF655302CDBC5007BC1B2 /* PollingManager.swift */,
-				17FEF673302C41460082FB73 /* DownloadInfoView.swift */,
-				179827212CF79D3900492548 /* MainScreen.swift */,
-				17FEF66F3029AAC20082FB73 /* exView.swift */,
-				17FEF66B3029AA2C0082FB73 /* ToastManager.swift */,
-				178546F32D910B510075AE57 /* ControllBarView.swift */,
-				178546F52D910BB80075AE57 /* PlayListView.swift */,
-				1700F57F2CC968CA00B0DC61 /* MusicInfo.swift */,
-				1798271F2CF5811600492548 /* MusicPlayer.swift */,
-				178E8C382FFE6C8400A1CC6C /* DownloadView.swift */,
-				17FEF66D3029AA6F0082FB73 /* URLTextFieldView.swift */,
-				178E8C3A2FFE84CA00A1CC6C /* DownloadManager.swift */,
-				17FEF6713029AB090082FB73 /* Supporting Files */,
-			);
-			path = PlojectYPL;
-			sourceTree = "<group>";
-		};
-		17FEF6713029AB090082FB73 /* Supporting Files */ = {
-			isa = PBXGroup;
-			children = (
-				17B72EAF2C677ACB00C2CE2A /* AppDelegate.swift */,
-				17B72EB12C677ACB00C2CE2A /* SceneDelegate.swift */,
-				17B72EB82C677ACC00C2CE2A /* Assets.xcassets */,
-				17B72EBA2C677ACC00C2CE2A /* LaunchScreen.storyboard */,
-				17B72EBD2C677ACC00C2CE2A /* Info.plist */,
-			);
-			path = "Supporting Files";
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -119,6 +72,9 @@
 			buildRules = (
 			);
 			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				17AA00002F00000000000001 /* PlojectYPL */,
 			);
 			name = PlojectYPL;
 			productName = PlojectYPL;
@@ -141,14 +97,14 @@
 				};
 			};
 			buildConfigurationList = 17B72EA72C677ACB00C2CE2A /* Build configuration list for PBXProject "PlojectYPL" */;
-			compatibilityVersion = "Xcode 14.0";
-			developmentRegion = en;
+						developmentRegion = en;
 			hasScannedForEncodings = 0;
 			knownRegions = (
 				en,
 				Base,
 			);
 			mainGroup = 17B72EA32C677ACB00C2CE2A;
+			preferredProjectObjectVersion = 77;
 			productRefGroup = 17B72EAD2C677ACB00C2CE2A /* Products */;
 			projectDirPath = "";
 			projectRoot = "";
@@ -163,8 +119,6 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				17B72EB92C677ACC00C2CE2A /* Assets.xcassets in Resources */,
-				17B72EBC2C677ACC00C2CE2A /* Base in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -175,35 +129,10 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				17FEF674302C414A0082FB73 /* DownloadInfoView.swift in Sources */,
-				178E8C392FFE6C8400A1CC6C /* DownloadView.swift in Sources */,
-				177DF656302CDBCD007BC1B2 /* PollingManager.swift in Sources */,
-				178546F62D910BB80075AE57 /* PlayListView.swift in Sources */,
-				17FEF66E3029AA6F0082FB73 /* URLTextFieldView.swift in Sources */,
-				179827222CF79D3900492548 /* MainScreen.swift in Sources */,
-				179827202CF5811600492548 /* MusicPlayer.swift in Sources */,
-				17FEF66C3029AA300082FB73 /* ToastManager.swift in Sources */,
-				1700F5802CC968CA00B0DC61 /* MusicInfo.swift in Sources */,
-				178546F42D910B510075AE57 /* ControllBarView.swift in Sources */,
-				17FEF6703029AAC30082FB73 /* exView.swift in Sources */,
-				17B72EB02C677ACB00C2CE2A /* AppDelegate.swift in Sources */,
-				178E8C3B2FFE84D000A1CC6C /* DownloadManager.swift in Sources */,
-				17B72EB22C677ACB00C2CE2A /* SceneDelegate.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXSourcesBuildPhase section */
-
-/* Begin PBXVariantGroup section */
-		17B72EBA2C677ACC00C2CE2A /* LaunchScreen.storyboard */ = {
-			isa = PBXVariantGroup;
-			children = (
-				17B72EBB2C677ACC00C2CE2A /* Base */,
-			);
-			name = LaunchScreen.storyboard;
-			sourceTree = "<group>";
-		};
-/* End PBXVariantGroup section */
 
 /* Begin XCBuildConfiguration section */
 		17B72EBE2C677ACC00C2CE2A /* Debug */ = {
@@ -258,7 +187,7 @@
 				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 16.6;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
@@ -315,7 +244,7 @@
 				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 16.6;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
@@ -339,6 +268,7 @@
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.music";
 				INFOPLIST_KEY_LSSupportsOpeningDocumentsInPlace = YES;
 				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "이 앱은 사용자의 앨범에 접근합니다. 앨범의 파일을 재생하기 위함입니다.";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchStoryboardName = LaunchScreen.storyboard;
 				INFOPLIST_KEY_UIStatusBarHidden = NO;
@@ -346,7 +276,7 @@
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown";
 				INFOPLIST_KEY_UISupportsDocumentBrowser = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 16.6;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -378,6 +308,7 @@
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.music";
 				INFOPLIST_KEY_LSSupportsOpeningDocumentsInPlace = YES;
 				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "이 앱은 사용자의 앨범에 접근합니다. 앨범의 파일을 재생하기 위함입니다.";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchStoryboardName = LaunchScreen.storyboard;
 				INFOPLIST_KEY_UIStatusBarHidden = NO;
@@ -385,7 +316,7 @@
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown";
 				INFOPLIST_KEY_UISupportsDocumentBrowser = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 16.6;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
