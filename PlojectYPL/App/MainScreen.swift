@@ -14,6 +14,7 @@ enum Route: Hashable {
 /// 라이브러리(네비게이션) + 하단 미니플레이어 + 전체 플레이어 시트
 struct MainScreen: View {
     @State private var player = MusicPlayer()
+    @State private var downloads = DownloadManager.shared
     @State private var isNowPlayingPresented = false
 
     var body: some View {
@@ -21,7 +22,7 @@ struct MainScreen: View {
             LibraryView()
                 .navigationDestination(for: Route.self) { route in
                     switch route {
-                    case .download: DownloadView()
+                    case .download: LinkDownloadView()
                     }
                 }
         }
@@ -36,7 +37,12 @@ struct MainScreen: View {
             NowPlayingView()
                 .environment(player)
         }
+        // 다운로드가 라이브러리에 들어오면 목록을 다시 읽는다 (백그라운드에서 끝난 것 포함)
+        .onChange(of: downloads.libraryRevision) {
+            Task { await player.reloadLibrary() }
+        }
         .environment(player)
+        .environment(downloads)
         .toast()
     }
 }
