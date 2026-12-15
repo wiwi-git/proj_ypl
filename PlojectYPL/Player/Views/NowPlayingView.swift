@@ -13,9 +13,7 @@ struct NowPlayingView: View {
     @Environment(MusicPlayer.self) private var player
     @Environment(\.dismiss) private var dismiss
 
-    /// 슬라이더를 드래그하는 동안의 값. 놓을 때 seek 한다.
-    /// 드래그 중이 아닐 때는 항상 nil이어야 한다. (Slider는 곡이 바뀌어 범위가 줄면
-    /// 스스로 값을 다시 써 넣는데, 그 값이 여기 남으면 진행 막대가 멈춘 것처럼 보인다)
+    /// 진행 막대를 드래그하는 동안의 값. 손을 떼면 seek 하고 nil로 돌아간다.
     @State private var scrubTime: TimeInterval?
 
     private var track: Track? { player.currentTrack }
@@ -71,30 +69,26 @@ struct NowPlayingView: View {
     private var progressSection: some View {
         let duration = player.duration
         let time = min(scrubTime ?? player.currentTime, duration)
-        return VStack(spacing: 4) {
-            Slider(
-                value: Binding(
-                    get: { time },
-                    set: { newValue in
-                        // 드래그 중일 때만 받는다. 범위 변경으로 생긴 자동 쓰기는 무시.
-                        if scrubTime != nil { scrubTime = newValue }
-                    }
-                ),
-                in: 0...max(duration, 0.1)
-            ) { isEditing in
-                if isEditing {
-                    scrubTime = time
-                } else if let scrubTime {
-                    player.seek(to: scrubTime)
-                    self.scrubTime = nil
+        return VStack(spacing: 6) {
+            ProgressScrubber(
+                time: time,
+                duration: duration,
+                isScrubbing: scrubTime != nil,
+                onScrub: { scrubTime = $0 },
+                onCommit: { target in
+                    player.seek(to: target)
+                    scrubTime = nil
+                },
+                onStep: { delta in
+                    player.seek(to: min(max(player.currentTime + delta, 0), duration))
                 }
-            }
+            )
             .onChange(of: track?.id) { scrubTime = nil }
 
             HStack {
                 Text(time.minuteSecond)
                 Spacer()
-                Text(player.duration.minuteSecond)
+                Text(duration.minuteSecond)
             }
             .font(.caption.monospacedDigit())
             .foregroundStyle(.secondary)
@@ -196,5 +190,75 @@ struct NowPlayingView: View {
     Color.clear.sheet(isPresented: .constant(true)) {
         NowPlayingView()
             .environment(MusicPlayer())
+    }
+}
+
+/// 재생 위치 막대. 끌거나 탭해서 이동한다.
+///
+/// 시스템 Slider를 쓰지 않는 이유: iOS 26 Slider는 손을 뗀 뒤에도 값이 관성으로 움직이고
+/// onEditingChanged(false)가 오지 않는 경우가 있어 seek가 실행되지 않았다.
+/// DragGesture의 onEnded는 항상 호출된다.
+private struct ProgressScrubber: View {
+    let time: TimeInterval
+    let duration: TimeInterval
+    let isScrubbing: Bool
+    let onScrub: (TimeInterval) -> Void
+    let onCommit: (TimeInterval) -> Void
+    /// VoiceOver 증감 (초 단위)
+    let onStep: (TimeInterval) -> Void
+
+    private var fraction: Double {
+        duration > 0 ? min(max(time / duration, 0), 1) : 0
+    }
+
+    var body: some View {
+        GeometryReader { proxy in
+            let width = proxy.size.width
+            let barHeight: CGFloat = isScrubbing ? 10 : 6
+            let thumb: CGFloat = isScrubbing ? 24 : 16
+
+            ZStack(alignment: .leading) {
+                Capsule()
+                    .fill(Color.primary.opacity(0.12))
+                    .frame(height: barHeight)
+                Capsule()
+                    .fill(Color.accentColor)
+                    .frame(width: max(barHeight, width * fraction), height: barHeight)
+                Circle()
+                    .fill(.white)
+                    .shadow(color: .black.opacity(0.25), radius: 3, y: 1)
+                    .frame(width: thumb, height: thumb)
+                    .offset(x: width * fraction - thumb / 2)
+            }
+            .frame(maxHeight: .infinity)
+            .contentShape(Rectangle())
+            .gesture(
+                DragGesture(minimumDistance: 0)
+                    .onChanged { value in
+                        onScrub(target(at: value.location.x, width: width))
+                    }
+                    .onEnded { value in
+                        onCommit(target(at: value.location.x, width: width))
+                    }
+            )
+            .animation(.spring(duration: 0.25), value: isScrubbing)
+        }
+        .frame(height: 28)
+        .disabled(duration <= 0)
+        .accessibilityElement()
+        .accessibilityLabel("재생 위치")
+        .accessibilityValue("\(time.minuteSecond) / \(duration.minuteSecond)")
+        .accessibilityAdjustableAction { direction in
+            switch direction {
+            case .increment: onStep(10)
+            case .decrement: onStep(-10)
+            @unknown default: break
+            }
+        }
+    }
+
+    private func target(at x: CGFloat, width: CGFloat) -> TimeInterval {
+        guard width > 0 else { return 0 }
+        return min(max(Double(x / width), 0), 1) * duration
     }
 }
