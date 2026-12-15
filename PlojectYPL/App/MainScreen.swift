@@ -9,12 +9,18 @@ import SwiftUI
 
 enum Route: Hashable {
     case download
+    case linkDownload
+    case subsonic
+    case subsonicSettings
+    case subsonicArtist(SubsonicArtist)
+    case subsonicAlbum(SubsonicAlbum)
 }
 
 /// 라이브러리(네비게이션) + 하단 미니플레이어 + 전체 플레이어 시트
 struct MainScreen: View {
     @State private var player = MusicPlayer()
     @State private var downloads = DownloadManager.shared
+    @State private var subsonic = SubsonicAccount.shared
     @State private var isNowPlayingPresented = false
 
     var body: some View {
@@ -22,7 +28,12 @@ struct MainScreen: View {
             LibraryView()
                 .navigationDestination(for: Route.self) { route in
                     switch route {
-                    case .download: LinkDownloadView()
+                    case .download: DownloadHomeView()
+                    case .linkDownload: LinkDownloadView()
+                    case .subsonic: SubsonicBrowserView()
+                    case .subsonicSettings: SubsonicSettingsView()
+                    case let .subsonicArtist(artist): SubsonicArtistView(artist: artist)
+                    case let .subsonicAlbum(album): SubsonicAlbumView(album: album)
                     }
                 }
         }
@@ -43,6 +54,7 @@ struct MainScreen: View {
         }
         .environment(player)
         .environment(downloads)
+        .environment(subsonic)
         .toast()
     }
 }
