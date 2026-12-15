@@ -149,7 +149,8 @@ struct NowPlayingView: View {
         .buttonStyle(.borderless)
     }
 
-    /// 앨범아트를 크게 흐려서 배경으로 쓴다
+    /// 앨범아트를 크게 흐려서 배경으로 쓴다.
+    /// 곡이 바뀌면 id가 바뀌어 이전 배경은 흐려지며 사라지고 새 배경이 나타난다 (크로스페이드).
     private var background: some View {
         ZStack {
             Color(.systemBackground)
@@ -159,8 +160,11 @@ struct NowPlayingView: View {
                     .scaledToFill()
                     .blur(radius: 70)
                     .opacity(0.55)
+                    .id(track?.id)
+                    .transition(.opacity)
             }
         }
+        .animation(.easeInOut(duration: 0.8), value: track?.id)
         .ignoresSafeArea()
     }
 }
