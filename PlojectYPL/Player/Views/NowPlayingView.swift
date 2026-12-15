@@ -7,7 +7,8 @@
 
 import SwiftUI
 
-/// 전체 화면 플레이어 (시트)
+/// 전체 화면 플레이어 (시트).
+/// 도는 원형 디스크 + 가운데 정렬 곡 정보 + 유리 캡슐 컨트롤 패널.
 struct NowPlayingView: View {
     @Environment(MusicPlayer.self) private var player
     @Environment(\.dismiss) private var dismiss
@@ -19,30 +20,32 @@ struct NowPlayingView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            Spacer(minLength: 32)
+            Spacer(minLength: 24)
 
-            ArtworkView(image: track?.artwork, cornerRadius: 20)
-                .shadow(color: .black.opacity(0.25), radius: 24, y: 12)
-                .scaleEffect(player.isPlaying ? 1 : 0.86)
-                .animation(.spring(duration: 0.45, bounce: 0.3), value: player.isPlaying)
-                .padding(.horizontal, 28)
+            SpinningDiscView(
+                image: track?.artwork,
+                isSpinning: player.isPlaying,
+                showsGrooves: true,
+                label: track.map { DiscLabel(title: $0.title, artist: $0.artist) }
+            )
+                .shadow(color: .black.opacity(0.3), radius: 30, y: 16)
+                .frame(maxWidth: 300)
+                .overlay { TonearmView(isOnRecord: player.isPlaying) }
+                .padding(.horizontal, 16)
 
-            Spacer(minLength: 32)
+            Spacer(minLength: 28)
 
             trackInfo
-                .padding(.bottom, 20)
+                .padding(.bottom, 24)
 
             progressSection
                 .padding(.bottom, 28)
 
-            transportControls
-                .padding(.bottom, 32)
-
-            playModeButton
+            controlPanel
 
             Spacer(minLength: 24)
         }
-        .padding(.horizontal, 28)
+        .padding(.horizontal, 24)
         .background { background }
         .presentationDragIndicator(.visible)
     }
@@ -50,16 +53,17 @@ struct NowPlayingView: View {
     // MARK: - Sections
 
     private var trackInfo: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(spacing: 6) {
             Text(track?.title ?? "재생 중인 곡 없음")
                 .font(.title3.weight(.bold))
                 .lineLimit(2)
             Text(track?.artist.isEmpty == false ? track!.artist : "알 수 없는 아티스트")
-                .font(.body)
+                .font(.subheadline)
                 .foregroundStyle(.secondary)
                 .lineLimit(1)
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
+        .multilineTextAlignment(.center)
+        .frame(maxWidth: .infinity)
     }
 
     private var progressSection: some View {
@@ -81,88 +85,98 @@ struct NowPlayingView: View {
             HStack {
                 Text(time.minuteSecond)
                 Spacer()
-                Text("-" + (player.duration - time).minuteSecond)
+                Text(player.duration.minuteSecond)
             }
             .font(.caption.monospacedDigit())
             .foregroundStyle(.secondary)
         }
     }
 
-    private var transportControls: some View {
-        HStack {
-            Spacer()
+    /// 반복 · 이전 · 재생 · 다음 · 닫기를 담은 유리 캡슐
+    private var controlPanel: some View {
+        HStack(spacing: 0) {
+            Button {
+                player.cyclePlayMode()
+                ToastManager.shared.show(player.playMode.title, duration: 1.2)
+            } label: {
+                Image(systemName: player.playMode.symbolName)
+                    .font(.title3.weight(.semibold))
+                    .foregroundStyle(player.playMode == .normal ? Color.secondary : Color.accentColor)
+                    .contentTransition(.symbolEffect(.replace))
+                    .frame(maxWidth: .infinity, minHeight: 56)
+            }
+            .accessibilityLabel(player.playMode.title)
+
             Button {
                 player.playPrevious()
             } label: {
                 Image(systemName: "backward.fill")
-                    .font(.system(size: 30))
-                    .frame(width: 64, height: 64)
+                    .font(.title2)
+                    .frame(maxWidth: .infinity, minHeight: 56)
             }
             .accessibilityLabel("이전 곡")
-
-            Spacer()
 
             Button {
                 player.togglePlayPause()
             } label: {
                 Image(systemName: player.isPlaying ? "pause.fill" : "play.fill")
-                    .font(.system(size: 48))
+                    .font(.title.weight(.semibold))
+                    .foregroundStyle(.white)
                     .contentTransition(.symbolEffect(.replace))
-                    .frame(width: 80, height: 80)
+                    .frame(width: 68, height: 68)
+                    .background(Color.accentColor, in: Circle())
+                    .shadow(color: Color.accentColor.opacity(0.45), radius: 12, y: 4)
             }
             .accessibilityLabel(player.isPlaying ? "일시정지" : "재생")
-
-            Spacer()
 
             Button {
                 player.playNext()
             } label: {
                 Image(systemName: "forward.fill")
-                    .font(.system(size: 30))
-                    .frame(width: 64, height: 64)
+                    .font(.title2)
+                    .frame(maxWidth: .infinity, minHeight: 56)
             }
             .accessibilityLabel("다음 곡")
-            Spacer()
+
+            Button {
+                dismiss()
+            } label: {
+                Image(systemName: "chevron.down")
+                    .font(.title3.weight(.semibold))
+                    .foregroundStyle(.secondary)
+                    .frame(maxWidth: .infinity, minHeight: 56)
+            }
+            .accessibilityLabel("닫기")
         }
         .buttonStyle(.borderless)
         .tint(.primary)
+        .padding(.horizontal, 6)
+        .padding(.vertical, 8)
+        .glassBackground(in: Capsule())
         .disabled(track == nil)
     }
 
-    private var playModeButton: some View {
-        let mode = player.playMode
-        let isActive = mode != .normal
-        return Button {
-            player.cyclePlayMode()
-        } label: {
-            Label(mode.title, systemImage: mode.symbolName)
-                .font(.subheadline.weight(.medium))
-                .padding(.horizontal, 16)
-                .padding(.vertical, 9)
-                .foregroundStyle(isActive ? Color.accentColor : Color.secondary)
-                .background(
-                    (isActive ? Color.accentColor : Color.secondary).opacity(0.15),
-                    in: Capsule()
-                )
-                .contentTransition(.symbolEffect(.replace))
-        }
-        .buttonStyle(.borderless)
-    }
-
-    /// 앨범아트를 크게 흐려서 배경으로 쓴다.
-    /// 곡이 바뀌면 id가 바뀌어 이전 배경은 흐려지며 사라지고 새 배경이 나타난다 (크로스페이드).
+    /// 디스크 뒤에 앨범아트 색이 은은하게 번지는 후광.
+    /// 곡이 바뀌면 id가 바뀌어 이전 후광은 흐려지며 사라지고 새 후광이 나타난다 (크로스페이드).
     private var background: some View {
         ZStack {
             Color(.systemBackground)
-            if let artwork = track?.artwork {
-                Image(uiImage: artwork)
-                    .resizable()
-                    .scaledToFill()
-                    .blur(radius: 70)
-                    .opacity(0.55)
-                    .id(track?.id)
-                    .transition(.opacity)
+            Group {
+                if let artwork = track?.artwork {
+                    Image(uiImage: artwork)
+                        .resizable()
+                        .scaledToFill()
+                } else {
+                    Color.accentColor
+                }
             }
+            .frame(width: 440, height: 440)
+            .clipShape(Circle())
+            .blur(radius: 90)
+            .opacity(0.6)
+            .offset(y: -140)
+            .id(track?.id)
+            .transition(.opacity)
         }
         .animation(.easeInOut(duration: 0.8), value: track?.id)
         .ignoresSafeArea()

@@ -5,15 +5,18 @@
 
 import SwiftUI
 
-/// 화면 하단에 떠 있는 작은 재생바. 탭하면 전체 플레이어를 연다.
+/// 화면 하단에 떠 있는 유리 캡슐 재생바. 탭하면 전체 플레이어를 연다.
+/// 왼쪽 디스크 둘레의 링이 재생 위치를 보여준다.
 struct MiniPlayerView: View {
     @Environment(MusicPlayer.self) private var player
     let onTap: () -> Void
 
     var body: some View {
         HStack(spacing: 12) {
-            ArtworkView(image: player.currentTrack?.artwork, cornerRadius: 8)
-                .frame(width: 44, height: 44)
+            SpinningDiscView(image: player.currentTrack?.artwork, isSpinning: player.isPlaying)
+                .frame(width: 40, height: 40)
+                .padding(4)
+                .overlay { progressRing }
 
             VStack(alignment: .leading, spacing: 1) {
                 Text(player.currentTrack?.title ?? "")
@@ -33,7 +36,7 @@ struct MiniPlayerView: View {
                 player.togglePlayPause()
             } label: {
                 Image(systemName: player.isPlaying ? "pause.fill" : "play.fill")
-                    .font(.title2)
+                    .font(.title3)
                     .contentTransition(.symbolEffect(.replace))
                     .frame(width: 44, height: 44)
             }
@@ -43,35 +46,32 @@ struct MiniPlayerView: View {
                 player.playNext()
             } label: {
                 Image(systemName: "forward.fill")
-                    .font(.title3)
+                    .font(.body)
                     .frame(width: 40, height: 44)
             }
             .accessibilityLabel("다음 곡")
         }
         .buttonStyle(.borderless)
         .tint(.primary)
-        .padding(.leading, 10)
-        .padding(.trailing, 6)
-        .padding(.vertical, 8)
-        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
-        .overlay(alignment: .bottom) {
-            progressLine
-        }
+        .padding(.leading, 6)
+        .padding(.trailing, 10)
+        .padding(.vertical, 6)
+        .glassBackground(in: Capsule())
         .shadow(color: .black.opacity(0.12), radius: 14, y: 6)
-        .contentShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+        .contentShape(Capsule())
         .onTapGesture(perform: onTap)
-        .padding(.horizontal, 10)
+        .padding(.horizontal, 12)
         .padding(.bottom, 4)
     }
 
-    private var progressLine: some View {
-        GeometryReader { proxy in
-            Capsule()
-                .fill(Color.accentColor)
-                .frame(width: proxy.size.width * player.progress, height: 2)
+    private var progressRing: some View {
+        ZStack {
+            Circle()
+                .stroke(Color.primary.opacity(0.1), lineWidth: 2.5)
+            Circle()
+                .trim(from: 0, to: player.progress)
+                .stroke(Color.accentColor, style: StrokeStyle(lineWidth: 2.5, lineCap: .round))
+                .rotationEffect(.degrees(-90))
         }
-        .frame(height: 2)
-        .padding(.horizontal, 18)
-        .padding(.bottom, 1)
     }
 }

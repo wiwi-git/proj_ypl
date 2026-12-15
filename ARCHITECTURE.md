@@ -184,8 +184,9 @@ PlojectYPL/
 │   │                                 잠금화면/제어센터: configureRemoteCommands, updateNowPlayingInfo
 │   └── Views/
 │       ├── LibraryView.swift         곡 목록 + TrackRow, 빈 화면, 당겨서 새로고침, 다운로드 버튼
-│       ├── MiniPlayerView.swift      하단 재생바 (아트, 제목, 재생/다음, 진행선)
-│       └── NowPlayingView.swift      전체 플레이어 (큰 아트, 슬라이더, 컨트롤, 반복 버튼, 흐린 배경)
+│       ├── MiniPlayerView.swift      하단 유리 캡슐 재생바 (도는 디스크 + 진행 링, 재생/다음)
+│       ├── NowPlayingView.swift      전체 플레이어 (도는 LP 디스크, 톤암, 슬라이더, 유리 컨트롤 패널, 앨범아트 후광)
+│       └── TonearmView.swift         LP 톤암. 재생 중엔 레코드 위, 멈추면 바깥으로 비켜남
 │
 ├── Download/                         ← 서버 개편 시 손댈 곳
 │   ├── DownloadAPIClient.swift       ★ 서버 API 전부. 엔드포인트, 요청/응답 모델, 에러
@@ -198,10 +199,12 @@ PlojectYPL/
 │
 ├── Common/
 │   ├── Toast.swift                   ToastManager.shared.show(...) + .toast() modifier (상단 캡슐)
-│   ├── ArtworkView.swift             정사각 앨범아트 (없으면 음표 아이콘)
+│   ├── ArtworkView.swift             원형 디스크 앨범아트 (가운데 구멍, 홈) + SpinningDiscView(재생 중 회전)
+│   ├── Glass.swift                   glassBackground(in:) — iOS 26 리퀴드 글래스 / 이전 버전 머티리얼
 │   └── TimeInterval+Format.swift     83.4 → "1:23"
 │
-└── Supporting Files/                 Info.plist, Assets(AccentColor 포함), LaunchScreen
+└── Supporting Files/                 Info.plist, Assets(AccentColor = 청록), LaunchScreen,
+                                      AppIcon.icon (Icon Composer 형식 글래스 아이콘. Xcode 26의 Icon Composer로 열어 수정)
 ```
 
 ### 서버 개편할 때 체크리스트
