@@ -14,6 +14,8 @@ struct NowPlayingView: View {
     @Environment(\.dismiss) private var dismiss
 
     /// 슬라이더를 드래그하는 동안의 값. 놓을 때 seek 한다.
+    /// 드래그 중이 아닐 때는 항상 nil이어야 한다. (Slider는 곡이 바뀌어 범위가 줄면
+    /// 스스로 값을 다시 써 넣는데, 그 값이 여기 남으면 진행 막대가 멈춘 것처럼 보인다)
     @State private var scrubTime: TimeInterval?
 
     private var track: Track? { player.currentTrack }
@@ -67,20 +69,27 @@ struct NowPlayingView: View {
     }
 
     private var progressSection: some View {
-        let time = scrubTime ?? player.currentTime
+        let duration = player.duration
+        let time = min(scrubTime ?? player.currentTime, duration)
         return VStack(spacing: 4) {
             Slider(
                 value: Binding(
-                    get: { min(time, player.duration) },
-                    set: { scrubTime = $0 }
+                    get: { time },
+                    set: { newValue in
+                        // 드래그 중일 때만 받는다. 범위 변경으로 생긴 자동 쓰기는 무시.
+                        if scrubTime != nil { scrubTime = newValue }
+                    }
                 ),
-                in: 0...max(player.duration, 0.1)
+                in: 0...max(duration, 0.1)
             ) { isEditing in
-                if !isEditing, let scrubTime {
+                if isEditing {
+                    scrubTime = time
+                } else if let scrubTime {
                     player.seek(to: scrubTime)
                     self.scrubTime = nil
                 }
             }
+            .onChange(of: track?.id) { scrubTime = nil }
 
             HStack {
                 Text(time.minuteSecond)

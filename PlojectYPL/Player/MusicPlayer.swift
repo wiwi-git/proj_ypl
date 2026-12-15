@@ -205,11 +205,14 @@ final class MusicPlayer: NSObject {
 
     private func startProgressTimer() {
         stopProgressTimer()
-        progressTimer = Timer.scheduledTimer(withTimeInterval: 0.25, repeats: true) { [weak self] _ in
+        let timer = Timer(timeInterval: 0.25, repeats: true) { [weak self] _ in
             MainActor.assumeIsolated {
                 self?.syncCurrentTime()
             }
         }
+        // .common 모드: 목록을 스크롤하거나 슬라이더를 끄는 동안에도 멈추지 않게
+        RunLoop.main.add(timer, forMode: .common)
+        progressTimer = timer
     }
 
     private func stopProgressTimer() {
