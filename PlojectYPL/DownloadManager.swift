@@ -9,27 +9,46 @@ import Foundation
 import SwiftUI
 protocol HttpResponse {
     var message: String? { get set }
-    var statusCode: Int? { get set }
+    var statusCode: Int { get set }
+}
+
+//{
+//    "statusCode": 200,
+//    "message": "success",
+//    "content": {
+//        "jobId": "5ee3a3d9-f271-4cf7-a67a-d3cfeb552b82",
+//        "title": "[MV] TAK - ‘ニャニャニャチュニャ (NNNCN)’ feat. Kotoha",
+//        "author": "TAK / DORIDORI",
+//        "thumbnail": "https://i.ytimg.com/vi/BgPBgTEvi08/hqdefault.jpg"
+//    }
+//}
+
+struct Thumbnail: Codable {
+    let jobId: String?
+    let title: String?
+    let author: String?
+    let thumbnail: String?
 }
 
 struct ThumbnailResponse: HttpResponse, Decodable {
     var message: String?
-    var statusCode: Int?
-    let jobId: String?
-    let title: String?
-    let author: String?
-    let imageURL: String?
+    var statusCode: Int
+    var content: Thumbnail?
+}
+
+struct DownloadState: Codable {
+    var state: Int?
 }
 
 struct StateResponse: HttpResponse, Decodable {
     var message: String?
-    var statusCode: Int?
-    let state: Int?
+    var statusCode: Int
+    let content: DownloadState?
 }
 
 struct AudioExtractionResponse: HttpResponse, Decodable {
     var message: String?
-    var statusCode: Int?
+    var statusCode: Int
 }
 
 struct AudioExtractionRequest: Encodable {
@@ -85,13 +104,13 @@ final class DownloadManager: NSObject, ObservableObject {
             throw URLError(.badServerResponse)
         }
         
-//        try validate(response)
+        //        try validate(response)
         var result = try JSONDecoder().decode(Response.self, from: data)
         result.statusCode = httpURLResponse.statusCode
         
         return result
     }
-
+    
     func post<Request: Encodable, Response: HttpResponse & Decodable>(
         path: String,
         body: Request,
@@ -110,10 +129,10 @@ final class DownloadManager: NSObject, ObservableObject {
         guard let httpURLResponse = response as? HTTPURLResponse else {
             throw URLError(.badServerResponse)
         }
-
+        
         let statusCode = httpURLResponse.statusCode
         
-//        try validate(response)
+        //        try validate(response)
         
         var result = try JSONDecoder().decode(Response.self, from: data)
         result.statusCode = statusCode
@@ -122,17 +141,16 @@ final class DownloadManager: NSObject, ObservableObject {
     }
     
     // TODO: 우선 그냥 냅두고 나중에 에러코드 받아서 메시지 띄여주는걸로 변경 하자
-//    private func validate(_ response: URLResponse) throws {
-//        guard let response = response as? HTTPURLResponse,
-//              200...299 ~= response.statusCode else {
-//            throw URLError(.badServerResponse)
-//        }
-//    }
-    
+    //    private func validate(_ response: URLResponse) throws {
+    //        guard let response = response as? HTTPURLResponse,
+    //              200...299 ~= response.statusCode else {
+    //            throw URLError(.badServerResponse)
+    //        }
+    //    }
     
     func getThumbnail(from url: URL) async throws -> ThumbnailResponse {
         let path = baseURL
-            .appending(path: "api/media/thumbnail")
+            .appending(path: "music-download/thumbnail")
             .appending(queryItems: [
                 URLQueryItem(name: "url", value: url.absoluteString)
             ])
@@ -146,7 +164,8 @@ final class DownloadManager: NSObject, ObservableObject {
         
         return try await self.get(
             url: path,
-            responseType: ThumbnailResponse.self)
+            responseType: ThumbnailResponse.self
+        )
     }
     
     /**
@@ -155,7 +174,7 @@ final class DownloadManager: NSObject, ObservableObject {
      * - note : state> SEARCH: 0,DOWNLOADING: 1,DOWNLOADED: 2,FAILE: 3,
      */
     func getState(from jobId: String) async throws -> StateResponse {
-        let url = baseURL.appending(path: "/api/media/state")
+        let url = baseURL.appending(path: "/music-download/state")
         let path = url.appending(queryItems: [
             .init(name: "jobId", value: jobId)
         ])
@@ -167,7 +186,7 @@ final class DownloadManager: NSObject, ObservableObject {
     
     func postAudioExtractionRequest(jobId: String) async throws -> AudioExtractionResponse {
         let response = try await self.post(
-            path: "/api/media/audio",
+            path: "/music-download/audio",
             body: AudioExtractionRequest(jobId: jobId),
             responseType: AudioExtractionResponse.self)
         return response
@@ -183,7 +202,7 @@ final class DownloadManager: NSObject, ObservableObject {
         }
         
         
-        let url = baseURL.appendingPathComponent("/api/media/download")
+        let url = baseURL.appendingPathComponent("/music-download/download")
         var request = URLRequest(url: url)
         request.httpMethod = "POST"
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
@@ -277,26 +296,26 @@ extension DownloadManager: URLSessionDownloadDelegate {
         totalBytesWritten: Int64,
         totalBytesExpectedToWrite: Int64) {
             
-//        guard let url = downloadTask.originalRequest?.url,
-//              let download = self.downloadTask else { return }
-        
-        Task {
-            @MainActor in // 지피티 말로는 이렇게 따로 task로 빼서 해야한단다 예제로 본건 디스패치큐로 뺀건데 뭐가 다르지?
-            self.downloadProgress = Double(totalBytesWritten) / Double(totalBytesExpectedToWrite)
-        }
+            //        guard let url = downloadTask.originalRequest?.url,
+            //              let download = self.downloadTask else { return }
+            
+            Task {
+                @MainActor in // 지피티 말로는 이렇게 따로 task로 빼서 해야한단다 예제로 본건 디스패치큐로 뺀건데 뭐가 다르지?
+                self.downloadProgress = Double(totalBytesWritten) / Double(totalBytesExpectedToWrite)
+            }
             /*
              그리고 DispatchQueue.main.async를 사용해도 동일한 목적을 달성할 수 있지만, 지금처럼 Swift Concurrency를 사용하고 있다면 Task { @MainActor in } 쪽이 더 일관된 설계야.
              DispatchQueue.main
-                 ↓
+             ↓
              GCD의 Main Queue
-
+             
              MainActor
-                 ↓
+             ↓
              Swift Concurrency의 Actor
              
              
              사용 하는 구조자체가 다르다는데 잘 이해가는 설명은 아니다
              */
-        
-    }
+            
+        }
 }

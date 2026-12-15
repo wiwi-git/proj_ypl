@@ -16,13 +16,13 @@ struct PublicText {
 struct DownloadView: View {
     @State var serverURL: String = "http://192.168.0.33:3000"
     @State var mediaURL: String = ""
-    @State var mediaThumbnail: ThumbnailResponse? // = .init(jobId: "", title: "test-title", author: "test-author", imageURL: "")
+    @State var mediaThumbnail: ThumbnailResponse?
     @State var isLoading: Bool = false
     
     @State var downloadButtonText: String = PublicText.audioExtText
     @State var disabledDownBtn: Bool = false
     
-    @State private var pollingManager = PollingManager()
+    @StateObject private var pollingManager = PollingManager()
     
     
     @StateObject private var downloadManager = DownloadManager.shared
@@ -56,7 +56,7 @@ struct DownloadView: View {
             if let thumbnail = mediaThumbnail {
                 VStack(alignment: .leading, spacing: 8) {
                     // TODO: downloader에 리스트로 다운받는 기능이 있는거 같던데 나중에 변경하기 쉽게 해두자
-                    DownloadInfoView(thumbnail: thumbnail)
+                    DownloadInfoView(thumbnail: thumbnail.content)
                     HStack {
                         Spacer()
                         MenuButton(
@@ -82,7 +82,7 @@ struct DownloadView: View {
                 .padding(.bottom, 8)
                 //.background(Color.brown)
             }
-
+            
             Spacer()
         })// vstack
         .overlay {
@@ -91,7 +91,22 @@ struct DownloadView: View {
                     .controlSize(.large)
             }
         }
+        .onChange(of: pollingManager.result) { result in
+            if result == .timeout {
+                ToastManager.shared.show("변환 요청 시간이 초과되었습니다.")
+                clear()
+            }
+        }
     }// body
+    
+    func clear() {
+        self.mediaURL = ""
+        self.mediaThumbnail = nil
+        self.isLoading = false
+
+        self.downloadButtonText = PublicText.audioExtText
+        self.disabledDownBtn = false
+    }
     
     
     func searchButtonAction() {
@@ -119,10 +134,24 @@ struct DownloadView: View {
                 let response = try await downloadManager.getThumbnail(from: mediaURL)
                 print(response)
                 
+                if !(200 ... 300 ~= response.statusCode) {
+                    // 실패
+                    let message: String = response.message ?? "ERROR"
+                    ToastManager.shared.show(message)
+                    
+                    DispatchQueue.main.async {
+                        self.mediaThumbnail = nil
+                        self.isLoading = false
+                    }
+                    return
+                }
+                
+                // 성공
                 DispatchQueue.main.async {
                     self.mediaThumbnail = response
                     self.isLoading = false
                 }
+                
             } catch {
                 ToastManager.shared.show("network error", duration: 3)
                 
@@ -134,7 +163,7 @@ struct DownloadView: View {
         }// task
     }// search button action
     
-    func downloadButtonOnOffSet(isOn: Bool){
+    func enableDownloadButton(isOn: Bool){
         if isOn {
             DispatchQueue.main.async {
                 self.isLoading = false
@@ -149,29 +178,30 @@ struct DownloadView: View {
     }
     
     func requestAudioExtraction(jobId: String) {
-        downloadButtonOnOffSet(isOn: false)
+        enableDownloadButton(isOn: false)
         
         let manager = DownloadManager.shared
         Task {
             do {
                 let response = try await manager.postAudioExtractionRequest(jobId: jobId)
                 
-                guard let statusCode = response.statusCode else {
-                    print("err?")
-                    downloadButtonOnOffSet(isOn: true)
-                    return
-                }
-                
+                let statusCode = response.statusCode
                 print("requestAudioExtractionAction: \(statusCode)")
                 
                 if !(200 ... 299).contains(statusCode) {
                     ToastManager.shared.show("변환 요청에 실패했습니다.")
-                    downloadButtonOnOffSet(isOn: true)
+                    enableDownloadButton(isOn: true)
                     return
+                }
+                
+                ToastManager.shared.show("음성 추출이 시작됨")
+                DispatchQueue.main.async {
+                    self.isLoading = true
                 }
                 
             } catch {
                 print(error)
+                ToastManager.shared.show(error.localizedDescription)
             }
         }// Task
     }
@@ -183,7 +213,7 @@ struct DownloadView: View {
     }
     
     func downloadButtonAction() {
-        guard let jobId = mediaThumbnail?.jobId else {
+        guard let jobId = mediaThumbnail?.content?.jobId else {
             return
         }
         
@@ -195,11 +225,11 @@ struct DownloadView: View {
                 pollingState(jobId: jobId)
             }
             return
-
+            
         case PublicText.downloadText:
             self.startDownload(
                 jobId: jobId,
-                fileName: mediaThumbnail?.title ?? "temp")
+                fileName: mediaThumbnail?.content?.title ?? "temp")
             return
             
         default: break;
@@ -207,10 +237,11 @@ struct DownloadView: View {
     }
     
     func pollingState(jobId: String) {
-        pollingManager.start(interval: 2) {
-            print("polling...")
-           let state = try? await DownloadManager.shared.getState(from: jobId)
-            guard let stateNumber = state?.state else {
+        pollingManager.start(interval: 2, timeout: 20) {
+            let response = try? await DownloadManager.shared.getState(from: jobId)
+            
+            guard let stateNumber = response?.content?.state else {
+                ToastManager.shared.show("network error")
                 return
             }
             
@@ -223,7 +254,10 @@ struct DownloadView: View {
                 pollingManager.stop()
                 ToastManager.shared.show("오디오 변환 작업이 실패했습니다.", duration: 3)
                 
-                downloadButtonOnOffSet(isOn: true)
+                enableDownloadButton(isOn: true)
+                DispatchQueue.main.async {
+                    self.isLoading = false
+                }
                 
                 print("변환 작업 실패...")
                 return
@@ -236,12 +270,15 @@ struct DownloadView: View {
             case DownloadStateNumber.DOWNLOADED.rawValue:
                 // 작업 완료 ~
                 pollingManager.stop()
-                ToastManager.shared.show("변환작업 완료")
                 
                 DispatchQueue.main.async {
                     self.downloadButtonText = PublicText.downloadText
+                    self.isLoading = false
                 }
-                downloadButtonOnOffSet(isOn: true)
+                
+                ToastManager.shared.show("변환작업 완료, 다운로드 가능")
+                
+                enableDownloadButton(isOn: true)
                 
                 print("다운로드 가능!")
                 return
@@ -250,7 +287,8 @@ struct DownloadView: View {
                 
             }
             
-        }// pollingManager
+        }
+        // pollingManager
     }
 }
 

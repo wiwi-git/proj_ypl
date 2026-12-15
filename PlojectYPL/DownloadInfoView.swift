@@ -9,11 +9,11 @@ import SwiftUI
 
 struct DownloadInfoView: View {
     
-    var thumbnail: ThumbnailResponse
+    var thumbnail: Thumbnail?
     
     var body: some View {
         HStack(alignment: .center, spacing: 12) {
-            AsyncImage(url: URL(string: thumbnail.imageURL ?? "")) { img in
+            AsyncImage(url: URL(string: thumbnail?.thumbnail ?? "")) { img in
                 img
                     .resizable()
                     .scaledToFill()
@@ -27,8 +27,8 @@ struct DownloadInfoView: View {
             .clipped()
             
             VStack(alignment: .leading, spacing: 4) {
-                Text(thumbnail.title ?? "")
-                Text(thumbnail.author ?? "")
+                Text(thumbnail?.title ?? "")
+                Text(thumbnail?.author ?? "")
             }
             
             Spacer()
