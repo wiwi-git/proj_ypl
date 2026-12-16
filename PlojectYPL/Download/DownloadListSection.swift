@@ -51,7 +51,7 @@ extension MusicPlayer {
         if let index = tracks.firstIndex(where: { $0.url == fileURL }) {
             play(at: index)
         } else {
-            ToastManager.shared.show("라이브러리에서 파일을 찾을 수 없습니다")
+            ToastManager.shared.show("내 레코드에서 파일을 찾을 수 없습니다")
         }
     }
 }
@@ -124,7 +124,7 @@ private struct DownloadRow: View {
         case .importing:
             Text("파일 확인 중…").font(.caption).foregroundStyle(.secondary)
         case .completed:
-            Text("라이브러리에 추가됨").font(.caption).foregroundStyle(.secondary)
+            Text("내 레코드에 추가됨").font(.caption).foregroundStyle(.secondary)
         case let .failed(message, _):
             Text(message).font(.caption).foregroundStyle(.orange).lineLimit(2)
         }

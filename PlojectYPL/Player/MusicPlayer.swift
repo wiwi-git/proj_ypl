@@ -49,7 +49,35 @@ final class MusicPlayer: NSObject {
         currentIndex = playingURL.flatMap { url in tracks.firstIndex { $0.url == url } }
         if currentIndex == nil {
             stop()
+        } else {
+            updateNowPlayingInfo()  // 제목을 고쳤으면 잠금화면에도 반영
         }
+    }
+
+    /// 제목·아티스트를 고친다. 비워두면 파일에 든 원래 값으로 돌아간다.
+    func editTrack(_ track: Track, title: String, artist: String) async {
+        MusicLibrary.saveEdit(for: track.url, title: title, artist: artist)
+        await reloadLibrary()
+    }
+
+    func resetTrackEdit(_ track: Track) async {
+        MusicLibrary.removeEdit(for: track.url)
+        await reloadLibrary()
+    }
+
+    /// 파일을 지운다. 재생 중인 곡이면 재생을 멈춘다.
+    func deleteTrack(_ track: Track) async {
+        if currentTrack?.url == track.url {
+            stop()
+            currentIndex = nil
+        }
+        do {
+            try MusicLibrary.delete(track.url)
+            ToastManager.shared.show("삭제했습니다: \(track.title)")
+        } catch {
+            ToastManager.shared.show("삭제하지 못했습니다")
+        }
+        await reloadLibrary()
     }
 
     // MARK: - Playback

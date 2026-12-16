@@ -14,6 +14,8 @@ struct Track: Identifiable, Equatable {
     var title: String
     var artist: String
     var artwork: UIImage?
+    /// 앱에서 제목·아티스트를 고쳤는지 (파일 태그 대신 고친 값을 보여주는 중)
+    var isEdited = false
 
     var id: URL { url }
 }

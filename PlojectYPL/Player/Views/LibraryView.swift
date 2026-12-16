@@ -10,6 +10,8 @@ import SwiftUI
 /// 곡 목록. 화면에 들어올 때와 당겨서 새로고침할 때 폴더를 다시 읽는다.
 struct LibraryView: View {
     @Environment(MusicPlayer.self) private var player
+    @State private var editingTrack: Track?
+    @State private var deletingTrack: Track?
 
     var body: some View {
         List {
@@ -24,7 +26,31 @@ struct LibraryView: View {
                     )
                 }
                 .listRowInsets(EdgeInsets(top: 6, leading: 16, bottom: 6, trailing: 16))
+                .swipeActions(edge: .trailing) {
+                    Button("삭제", systemImage: "trash", role: .destructive) { deletingTrack = track }
+                    Button("정보 수정", systemImage: "pencil") { editingTrack = track }
+                        .tint(.orange)
+                }
+                .contextMenu {
+                    Button("정보 수정", systemImage: "pencil") { editingTrack = track }
+                    Button("삭제", systemImage: "trash", role: .destructive) { deletingTrack = track }
+                }
             }
+        }
+        .sheet(item: $editingTrack) { track in
+            TrackEditView(track: track)
+        }
+        .confirmationDialog(
+            "이 레코드를 삭제할까요?",
+            isPresented: Binding(get: { deletingTrack != nil }, set: { if !$0 { deletingTrack = nil } }),
+            titleVisibility: .visible,
+            presenting: deletingTrack
+        ) { track in
+            Button("삭제", role: .destructive) {
+                Task { await player.deleteTrack(track) }
+            }
+        } message: { track in
+            Text("“\(track.title)” 파일이 휴대폰에서 지워지며 되돌릴 수 없습니다.")
         }
         .listStyle(.plain)
         .overlay {
@@ -36,7 +62,7 @@ struct LibraryView: View {
                 }
             }
         }
-        .navigationTitle("라이브러리")
+        .navigationTitle("내 레코드")
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 NavigationLink(value: Route.download) {
