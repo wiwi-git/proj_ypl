@@ -27,7 +27,10 @@ struct LibraryView: View {
                 }
                 .listRowInsets(EdgeInsets(top: 6, leading: 16, bottom: 6, trailing: 16))
                 .swipeActions(edge: .trailing) {
-                    Button("삭제", systemImage: "trash", role: .destructive) { deletingTrack = track }
+                    // role: .destructive를 주면 확인 전에 줄부터 사라졌다가, 확인 후 다시 나타났다 사라진다.
+                    // 확인 창을 거치므로 일반 버튼에 빨간색만 입힌다.
+                    Button("삭제", systemImage: "trash") { deletingTrack = track }
+                        .tint(.red)
                     Button("정보 수정", systemImage: "pencil") { editingTrack = track }
                         .tint(.orange)
                 }
@@ -53,6 +56,7 @@ struct LibraryView: View {
             Text("“\(track.title)” 파일이 휴대폰에서 지워지며 되돌릴 수 없습니다.")
         }
         .listStyle(.plain)
+        .animation(.default, value: player.tracks.map(\.id))  // 삭제된 줄이 부드럽게 빠지도록
         .overlay {
             if player.tracks.isEmpty {
                 ContentUnavailableView {
