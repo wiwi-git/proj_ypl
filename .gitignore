@@ -36,7 +36,7 @@ DerivedData
 *.jsbundle
 
 # CocoaPods
-/PlojectYPL/Pods/
+/Pandol/Pods/
 
 # debug tool
 magic.sh
@@ -44,4 +44,4 @@ magic.sh
 # test music file
 *.mp3
 # 앱에 기본으로 넣는 샘플 곡(직접 합성)은 저장소에 포함
-!PlojectYPL/Supporting Files/SampleSongs/*.mp3
+!Pandol/Supporting Files/SampleSongs/*.mp3

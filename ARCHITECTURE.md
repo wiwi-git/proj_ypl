@@ -1,4 +1,4 @@
-# YPL 구조 문서
+# 판돌이 구조 문서
 
 로컬 음악 파일(mp3 · m4a · aac · wav · aiff)을 재생하는 개인용 iOS 음악 플레이어.
 음악은 내 음악 서버(Navidrome 등 Subsonic API)에서 골라 받거나, 파일을 직접 가리키는 링크로 받는다 (둘 다 백그라운드 다운로드).
@@ -11,7 +11,7 @@ SwiftUI + Observation(`@Observable`), iOS 17 이상.
 ```mermaid
 flowchart TB
     subgraph App["App"]
-        YPLApp["YPLApp<br/>(@main)"] --> MainScreen
+        PandolApp["PandolApp<br/>(@main)"] --> MainScreen
         AppDelegate["AppDelegate<br/>백그라운드 세션 깨우기"]
     end
 
@@ -175,9 +175,9 @@ sequenceDiagram
 ## 5. 코드 지도
 
 ```
-PlojectYPL/
+Pandol/
 ├── App/
-│   ├── YPLApp.swift                  @main. WindowGroup { MainScreen() }, AppDelegate 연결
+│   ├── PandolApp.swift                  @main. WindowGroup { MainScreen() }, AppDelegate 연결
 │   ├── AppDelegate.swift             백그라운드 다운로드 완료로 앱이 깨어날 때 세션 재연결
 │   └── MainScreen.swift              Route enum, NavigationStack, 미니플레이어(safeAreaInset), 플레이어 시트,
 │                                     MusicPlayer·DownloadManager를 environment로 주입, .toast(),
@@ -186,7 +186,7 @@ PlojectYPL/
 ├── Player/
 │   ├── Track.swift                   곡 모델 (url = id, title, artist, artwork)
 │   ├── PlayMode.swift                반복 모드 enum (title, symbolName, next)
-│   ├── MusicLibrary.swift            Documents 폴더 담당 (파일 앱의 "YPL" 폴더)
+│   ├── MusicLibrary.swift            Documents 폴더 담당 (파일 앱의 "판돌이" 폴더)
 │   │                                   migrateLegacyFolder : 예전 ypl_music 폴더의 파일을 Documents로 꺼냄
 │   │                                   supportedExtensions : mp3, m4a, aac, wav, aif, aiff
 │   │                                   loadTracks()  : 음악 파일 목록 + 태그 읽기, 제목순 정렬
@@ -251,7 +251,7 @@ PlojectYPL/
 
 ## 6. 프로젝트 설정 메모
 - 최소 iOS 17.0, Swift 5 모드.
-- Xcode 프로젝트는 **폴더 동기화 그룹** 방식이다. `PlojectYPL/` 아래에 파일을 추가하거나 옮기면 Xcode에 자동으로 반영되고, `project.pbxproj`는 고칠 필요가 없다 (Xcode 16 이상 필요).
+- Xcode 프로젝트는 **폴더 동기화 그룹** 방식이다. `Pandol/` 아래에 파일을 추가하거나 옮기면 Xcode에 자동으로 반영되고, `project.pbxproj`는 고칠 필요가 없다 (Xcode 16 이상 필요).
 - 앱 진입점은 SwiftUI `App`이다. `AppDelegate`는 백그라운드 다운로드 콜백 하나만 받는다 (SceneDelegate 없음).
 - Info.plist: 백그라운드 오디오, 파일 앱 공유(`UIFileSharingEnabled`).
   ATS는 `NSAllowsLocalNetworking`만 켜져 있다: 집 서버(192.168.x.x, .local) http는 되고, 인터넷 주소는 https만 된다.
