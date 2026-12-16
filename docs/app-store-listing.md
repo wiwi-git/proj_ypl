@@ -1,4 +1,4 @@
-# App Store 등록 문구 (YPL 0.0.1)
+# App Store 등록 문구 (판돌이 0.0.1)
 
 App Store Connect에 그대로 붙여 넣을 문구. 앱은 **Subsonic 호환 서버 클라이언트 + 로컬 음악 플레이어**로 소개한다.
 특정 영상·음원 서비스 이름은 쓰지 않는다 (앱에 그런 기능이 없고, 콘텐츠는 사용자가 운영하는 서버에서 온다).
@@ -9,7 +9,8 @@ App Store Connect에 그대로 붙여 넣을 문구. 앱은 **Subsonic 호환 �
 
 | 항목 | 값 |
 |---|---|
-| 앱 이름 (30자) | YPL - 내 음악 서버 플레이어 |
+| 앱 이름 (30자) | 판돌이 - 내 음악 서버 플레이어 |
+| 홈 화면 이름 | 판돌이 |
 | 부제 (30자) | Subsonic·Navidrome 서버 음악 받기 |
 | 기본 카테고리 | 음악 |
 | 보조 카테고리 | 유틸리티 |
@@ -23,7 +24,7 @@ App Store Connect에 그대로 붙여 넣을 문구. 앱은 **Subsonic 호환 �
 
 ## 설명
 
-YPL은 내가 운영하는 음악 서버에 연결해 곡을 받아 듣는 음악 플레이어입니다.
+판돌이는 내가 운영하는 음악 서버에 연결해 곡을 받아 듣는 음악 플레이어입니다.
 
 ■ 내 음악 서버 연결
 · Subsonic API를 지원하는 서버(Navidrome, Airsonic, Gonic 등)에 연결
@@ -44,7 +45,7 @@ YPL은 내가 운영하는 음악 서버에 연결해 곡을 받아 듣는 음�
 · 곡 제목·아티스트 수정, 삭제
 
 ■ 파일 앱 연동
-· 파일 앱의 "YPL" 폴더에 음악 파일을 넣으면 바로 목록에 나타납니다.
+· 파일 앱의 "판돌이" 폴더에 음악 파일을 넣으면 바로 목록에 나타납니다.
 
 ※ 이 앱은 음악을 제공하지 않습니다. 사용자가 직접 운영하거나 이용 권한이 있는 서버·파일의 음악을 재생합니다.
 
@@ -56,8 +57,8 @@ subsonic,navidrome,airsonic,음악서버,음악플레이어,mp3,오프라인,nas
 
 | 항목 | 값 |
 |---|---|
-| 지원 URL (필수) | 미정 — GitHub 저장소 README나 간단한 페이지 필요 |
-| 개인정보 처리방침 URL (필수) | 미정 — 아래 "개인정보" 내용을 담은 페이지 필요 |
+| 지원 URL (필수) | https://wiwi.notion.site/Privacy-Policy-43817e31fd978162bf71cdeac1e4b1ab (처리방침 페이지에 문의 이메일이 있어 같은 주소 사용) |
+| 개인정보 처리방침 URL (필수) | https://wiwi.notion.site/Privacy-Policy-43817e31fd978162bf71cdeac1e4b1ab |
 
 ## 앱 개인정보 (App Store Connect "앱 개인정보 보호" 항목)
 
@@ -78,7 +79,7 @@ subsonic,navidrome,airsonic,음악서버,음악플레이어,mp3,오프라인,nas
 > 2026-12-16 확인: demo.navidrome.org (demo/demo) 접속·아티스트 목록 정상. 제출 직전에 한 번 더 확인할 것.
 
 ```
-YPL is a client for self-hosted music servers that implement the Subsonic API
+Pandori (판돌이) is a client for self-hosted music servers that implement the Subsonic API
 (Navidrome, Airsonic, Gonic, etc.). The app does not provide or stream any music
 catalog of its own; users connect to their own server or play files they own.
 

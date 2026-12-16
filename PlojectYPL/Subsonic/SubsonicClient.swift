@@ -34,7 +34,7 @@ enum SubsonicError: LocalizedError {
 
 struct SubsonicClient {
     static let apiVersion = "1.16.1"
-    static let clientName = "YPL"
+    static let clientName = "Pandori"
     /// 라즈베리파이 같은 느린 서버를 고려해 넉넉하게
     static let timeout: TimeInterval = 30
 

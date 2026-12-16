@@ -264,7 +264,7 @@
 				DEVELOPMENT_TEAM = Q77G9L4656;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "PlojectYPL/Supporting Files/Info.plist";
-				INFOPLIST_KEY_CFBundleDisplayName = YPL;
+				INFOPLIST_KEY_CFBundleDisplayName = "판돌이";
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.music";
 				INFOPLIST_KEY_LSSupportsOpeningDocumentsInPlace = YES;
 				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "이 앱은 사용자의 앨범에 접근합니다. 앨범의 파일을 재생하기 위함입니다.";
@@ -304,7 +304,7 @@
 				DEVELOPMENT_TEAM = Q77G9L4656;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "PlojectYPL/Supporting Files/Info.plist";
-				INFOPLIST_KEY_CFBundleDisplayName = YPL;
+				INFOPLIST_KEY_CFBundleDisplayName = "판돌이";
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.music";
 				INFOPLIST_KEY_LSSupportsOpeningDocumentsInPlace = YES;
 				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "이 앱은 사용자의 앨범에 접근합니다. 앨범의 파일을 재생하기 위함입니다.";
