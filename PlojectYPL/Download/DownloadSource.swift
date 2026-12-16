@@ -43,9 +43,17 @@ enum DownloadError: LocalizedError, Equatable {
                 "음악 파일 링크가 아닙니다" + (contentType.map { " (\($0))" } ?? "")
             }
         case .unsupportedFormat:
-            "재생할 수 없는 형식입니다 (mp3, m4a, aac, wav, aiff만 가능)"
+            "iPhone에서 재생할 수 없는 형식입니다 (mp3, m4a, aac, wav, aiff만 가능)"
         case let .http(status):
             "서버 응답 오류 (\(status))"
+        }
+    }
+
+    /// 다시 시도하면 될 수도 있는 오류인지 (형식 문제는 몇 번을 받아도 같다)
+    var isRetryable: Bool {
+        switch self {
+        case .invalidURL, .notAudio, .unsupportedFormat: false
+        case let .http(status): status == 408 || status == 429 || status >= 500
         }
     }
 
@@ -72,6 +80,10 @@ struct DirectLinkSource: DownloadSource {
         guard let scheme = input.scheme?.lowercased(), ["http", "https"].contains(scheme), input.host() != nil else {
             throw DownloadError.invalidURL
         }
+        // 주소만 봐도 못 쓰는 형식이면 서버에 묻지 않고 바로 거절
+        if AudioFormat.isUnsupportedAudio(name: input.lastPathComponent) {
+            throw DownloadError.unsupportedFormat
+        }
 
         var candidate = DownloadCandidate(
             url: input,
@@ -93,6 +105,12 @@ struct DirectLinkSource: DownloadSource {
         let mimeType = http.mimeType?.lowercased()
         if let mimeType, AudioFormat.isClearlyNotAudio(mimeType: mimeType) {
             throw DownloadError.notAudio(contentType: mimeType)
+        }
+        if let mimeType, AudioFormat.isUnsupportedAudio(mimeType: mimeType) {
+            throw DownloadError.unsupportedFormat
+        }
+        if let suggested = http.suggestedFilename, AudioFormat.isUnsupportedAudio(name: suggested) {
+            throw DownloadError.unsupportedFormat
         }
 
         candidate.contentType = mimeType

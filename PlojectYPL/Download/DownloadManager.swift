@@ -14,7 +14,8 @@ struct DownloadItem: Identifiable, Equatable {
         /// 받은 파일이 재생 가능한지 확인하고 라이브러리로 옮기는 중
         case importing
         case completed(fileURL: URL)
-        case failed(message: String)
+        /// canRetry: 네트워크 문제처럼 다시 받으면 될 수도 있는 실패인지
+        case failed(message: String, canRetry: Bool = true)
     }
 
     let id: UUID
@@ -137,7 +138,7 @@ final class DownloadManager {
                 item.receivedBytes = received
             }
 
-        case let .finished(info, file, failure, cancelled):
+        case let .finished(info, file, failure, retryable, cancelled):
             tasks.removeValue(forKey: info.id)
             if cancelled {
                 items.removeAll { $0.id == info.id }
@@ -148,7 +149,7 @@ final class DownloadManager {
                     pendingImports[info.id] = nil
                 }
             } else {
-                updateItem(info) { $0.state = .failed(message: failure ?? "알 수 없는 오류") }
+                updateItem(info) { $0.state = .failed(message: failure ?? "알 수 없는 오류", canRetry: retryable) }
             }
 
         case .allEventsDelivered:
@@ -193,7 +194,7 @@ final class DownloadManager {
     private func importDownloadedFile(_ file: URL, info: DownloadTaskInfo) async {
         guard await Self.isPlayableAudio(file) else {
             try? FileManager.default.removeItem(at: file)
-            updateItem(info) { $0.state = .failed(message: DownloadError.unsupportedFormat.errorDescription ?? "") }
+            updateItem(info) { $0.state = .failed(message: DownloadError.unsupportedFormat.errorDescription ?? "", canRetry: false) }
             return
         }
 
@@ -234,7 +235,7 @@ final class DownloadManager {
 private final class SessionDelegate: NSObject, URLSessionDownloadDelegate, @unchecked Sendable {
     enum Event: Sendable {
         case progress(DownloadTaskInfo, received: Int64, expected: Int64)
-        case finished(DownloadTaskInfo, file: URL?, failure: String?, cancelled: Bool)
+        case finished(DownloadTaskInfo, file: URL?, failure: String?, retryable: Bool, cancelled: Bool)
         case allEventsDelivered
     }
 
@@ -270,16 +271,16 @@ private final class SessionDelegate: NSObject, URLSessionDownloadDelegate, @unch
 
         if let error {
             let cancelled = (error as? URLError)?.code == .cancelled
-            onEvent?(.finished(info, file: nil, failure: DownloadError.message(for: error), cancelled: cancelled))
+            onEvent?(.finished(info, file: nil, failure: DownloadError.message(for: error), retryable: true, cancelled: cancelled))
             return
         }
         switch result {
         case let .success(file):
-            onEvent?(.finished(info, file: file, failure: nil, cancelled: false))
+            onEvent?(.finished(info, file: file, failure: nil, retryable: false, cancelled: false))
         case let .failure(error):
-            onEvent?(.finished(info, file: nil, failure: error.errorDescription, cancelled: false))
+            onEvent?(.finished(info, file: nil, failure: error.errorDescription, retryable: error.isRetryable, cancelled: false))
         case nil:
-            onEvent?(.finished(info, file: nil, failure: "파일을 받지 못했습니다", cancelled: false))
+            onEvent?(.finished(info, file: nil, failure: "파일을 받지 못했습니다", retryable: true, cancelled: false))
         }
     }
 

@@ -24,6 +24,22 @@ enum AudioFormat {
         }
     }
 
+    /// 음악이지만 iPhone(AVAudioPlayer)이 재생하지 못하는 형식. 받기 전에 거른다.
+    static let unsupportedExtensions: Set<String> = [
+        "flac", "ogg", "oga", "opus", "webm", "weba", "wma", "ape", "mka", "wv", "dsf", "dff",
+    ]
+
+    static func isUnsupportedAudio(name: String) -> Bool {
+        unsupportedExtensions.contains((name as NSString).pathExtension.lowercased())
+    }
+
+    static func isUnsupportedAudio(mimeType: String) -> Bool {
+        [
+            "audio/flac", "audio/x-flac", "audio/ogg", "audio/opus", "audio/webm", "video/webm",
+            "audio/x-ms-wma", "audio/ape", "audio/x-ape", "audio/x-matroska", "audio/wavpack",
+        ].contains(mimeType)
+    }
+
     /// 확실히 음악이 아닌 응답 (웹페이지, JSON, 이미지 …)
     static func isClearlyNotAudio(mimeType: String) -> Bool {
         mimeType.hasPrefix("text/")

@@ -48,6 +48,13 @@ struct LinkDownloadView: View {
             candidate = nil
             errorMessage = nil
         }
+        // 주소를 붙여넣거나 입력을 멈추면 자동으로 확인한다 (버튼을 누르지 않아도 됨)
+        .task(id: linkText) {
+            guard Self.looksLikeLink(linkText) else { return }
+            try? await Task.sleep(for: .milliseconds(500))
+            guard !Task.isCancelled else { return }
+            await check()
+        }
     }
 
     // MARK: - Sections
@@ -65,10 +72,7 @@ struct LinkDownloadView: View {
 
                 PasteButton(payloadType: String.self) { strings in
                     let text = strings.first ?? ""
-                    Task { @MainActor in
-                        linkText = text
-                        await check()
-                    }
+                    Task { @MainActor in linkText = text }  // 바뀌면 자동으로 확인된다
                 }
                 .labelStyle(.iconOnly)
                 .buttonBorderShape(.capsule)
@@ -99,6 +103,11 @@ struct LinkDownloadView: View {
 
     // MARK: - Actions
 
+    private static func looksLikeLink(_ text: String) -> Bool {
+        let text = text.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        return (text.hasPrefix("http://") || text.hasPrefix("https://")) && text.count > 10
+    }
+
     private func check() async {
         let text = linkText.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !text.isEmpty, !isChecking else { return }
@@ -110,9 +119,15 @@ struct LinkDownloadView: View {
         isChecking = true
         defer { isChecking = false }
         do {
-            candidate = try await source.resolve(url)
+            let resolved = try await source.resolve(url)
+            // 확인하는 동안 주소가 바뀌었으면 결과를 버린다
+            guard linkText.trimmingCharacters(in: .whitespacesAndNewlines) == text else { return }
+            candidate = resolved
             errorMessage = nil
         } catch {
+            guard linkText.trimmingCharacters(in: .whitespacesAndNewlines) == text,
+                  !(error is CancellationError), (error as? URLError)?.code != .cancelled
+            else { return }
             candidate = nil
             errorMessage = DownloadError.message(for: error)
         }
@@ -145,7 +160,8 @@ private struct CandidateRow: View {
     }
 
     private var details: String {
-        let format = candidate.fileExtension?.uppercased() ?? candidate.contentType ?? "형식 모름"
+        // 확장자를 모르면 받은 뒤 파일 내용으로 판단한다 (서버가 준 MIME 문자열은 보여주지 않음)
+        let format = candidate.fileExtension?.uppercased() ?? "형식은 받은 뒤 확인"
         let size = candidate.expectedBytes.map { ByteCountFormatter.string(fromByteCount: $0, countStyle: .file) } ?? "크기 모름"
         return "\(format) · \(size)"
     }

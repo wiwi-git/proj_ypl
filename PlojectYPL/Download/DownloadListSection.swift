@@ -81,7 +81,7 @@ private struct DownloadRow: View {
                     .labelStyle(.iconOnly)
                     .buttonStyle(.bordered)
                     .buttonBorderShape(.circle)
-            case .failed:
+            case .failed(_, canRetry: true):
                 Button("다시", systemImage: "arrow.clockwise", action: onRetry)
                     .labelStyle(.iconOnly)
                     .buttonStyle(.bordered)
@@ -125,7 +125,7 @@ private struct DownloadRow: View {
             Text("파일 확인 중…").font(.caption).foregroundStyle(.secondary)
         case .completed:
             Text("라이브러리에 추가됨").font(.caption).foregroundStyle(.secondary)
-        case let .failed(message):
+        case let .failed(message, _):
             Text(message).font(.caption).foregroundStyle(.orange).lineLimit(2)
         }
     }

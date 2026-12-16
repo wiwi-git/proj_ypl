@@ -91,13 +91,20 @@ enum MusicLibrary {
     /// `directory` 안에서 겹치지 않는 파일 경로. "제목.mp3"가 있으면 "제목 (2).mp3", "제목 (3).mp3" …
     private static func uniqueDestination(baseName: String, extension ext: String) -> URL {
         let suffix = ext.isEmpty ? "" : ".\(ext)"
-        var destination = directory.appending(path: baseName + suffix)
+        // 확장자만 다른 같은 이름(sample.m4a, sample.wav)도 목록에선 똑같이 보이므로 겹침으로 친다
+        func isTaken(_ name: String) -> Bool {
+            supportedExtensions.union([ext]).contains { other in
+                let path = directory.appending(path: other.isEmpty ? name : "\(name).\(other)")
+                return FileManager.default.fileExists(atPath: path.path(percentEncoded: false))
+            }
+        }
+        var name = baseName
         var counter = 2
-        while FileManager.default.fileExists(atPath: destination.path(percentEncoded: false)) {
-            destination = directory.appending(path: "\(baseName) (\(counter))\(suffix)")
+        while isTaken(name) {
+            name = "\(baseName) (\(counter))"
             counter += 1
         }
-        return destination
+        return directory.appending(path: name + suffix)
     }
 
     private static func makeTrack(from url: URL) async -> Track {
