@@ -5,7 +5,7 @@ background audio play - 10 [앱 아이콘 추가]
 (https://wiwi-pe.tistory.com/317)
 
 
-background audio play - 9 downloader를 사용하기위한 rest api와 앱기능추가 
+background audio play - 9 [다운로드 서버 연동]
 (https://wiwi-pe.tistory.com/315)
 
 

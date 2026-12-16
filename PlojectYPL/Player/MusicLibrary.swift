@@ -186,7 +186,7 @@ enum MusicLibrary {
         return try? await item.load(.stringValue)
     }
 
-    /// 파일 이름에 쓸 수 없는 문자를 `_`로 바꾼다. (외부 제목에 `/`가 있으면 저장이 실패했었음)
+    /// 파일 이름에 쓸 수 없는 문자를 `_`로 바꾼다. (제목에 `/`가 있으면 저장이 실패했었음)
     private static func sanitizedFileName(_ title: String) -> String {
         let invalid = CharacterSet(charactersIn: "/\\:?%*|\"<>").union(.controlCharacters)
         let cleaned = title

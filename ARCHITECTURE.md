@@ -237,12 +237,11 @@ PlojectYPL/
 ```
 
 ### 내 음악 서버 (Subsonic) 메모
-- 인증: 요청마다 새 salt `s`, `t = md5(비밀번호 + s)`, `u`, `v=1.16.1`, `c=YPL`, `f=json`. 비밀번호 자체는 보내지 않는다.
+- 인증: 요청마다 새 salt `s`, `t = md5(비밀번호 + s)`, `u`, `v=1.16.1`, `c=Pandori`, `f=json`. 비밀번호 자체는 보내지 않는다.
   (Navidrome은 이 방식 지원. LDAP 계정처럼 토큰을 못 쓰는 서버는 오류 41)
 - 집 서버는 라즈베리파이 3(램 1GB) + Navidrome(또는 Gonic), **실시간 변환 끔**이 전제다.
   그래서 곡은 항상 `rest/download`로 **원본 그대로** 받고, `stream`·`format`·`maxBitRate`는 쓰지 않는다.
   iOS가 못 읽는 원본(flac, opus, ogg …)은 받기 버튼을 막고 "재생할 수 없어요"로 표시한다.
-- 서버에서 downloader로 받을 땐 재인코딩 없이 m4a로 저장 (`downloader -f "bestaudio[ext=m4a]" -x --audio-format m4a <주소>`).
 - "받음" 표시: 이번 실행의 다운로드 목록(`sourceID = "subsonic:곡id"`)이 우선이고, 없으면 라이브러리에
   제목·아티스트가 같은 곡이 있는지로 판단한다 (파일에 서버 id를 따로 기록하지 않음).
 - 첫 스캔 중인 서버는 아티스트 목록이 비어 올 수 있어, 빈 화면에 "당겨서 새로고침" 안내를 띄운다.
