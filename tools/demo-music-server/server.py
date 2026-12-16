@@ -3,7 +3,7 @@
 library/ 폴더의 mp3·m4a 태그(제목·아티스트·앨범·트랙)를 읽어 목록을 만든다.
 앱이 쓰는 API만 구현: ping, getArtists, getArtist, getAlbum, search3, getCoverArt, download(stream)
 
-    python3 server.py                # 0.0.0.0:4533, 아이디 demo / 비밀번호 demo
+    python3 server.py                # 0.0.0.0:4533, 아이디 판돌이 / 비밀번호 demo
     python3 server.py --port 4600 --user me --password secret
 
 앱에서는 서버 주소를 http://localhost:4533 (시뮬레이터) 또는 http://<맥 IP>:4533 (같은 와이파이의 iPhone)로 넣는다.
@@ -172,7 +172,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--host", default="0.0.0.0")
     ap.add_argument("--port", type=int, default=4533)
-    ap.add_argument("--user", default="demo")
+    ap.add_argument("--user", default="판돌이")
     ap.add_argument("--password", default="demo")
     cfg = ap.parse_args()
     server = ThreadingHTTPServer((cfg.host, cfg.port), Handler)
