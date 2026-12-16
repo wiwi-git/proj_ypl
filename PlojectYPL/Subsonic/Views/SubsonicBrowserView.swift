@@ -61,7 +61,8 @@ struct SubsonicBrowserView: View {
                 ProgressView().frame(maxWidth: .infinity)
             }
         }
-        .searchable(text: $query, prompt: "아티스트, 앨범, 곡 검색")
+        // iOS 26은 검색창을 화면 맨 아래에 띄우는데, 그 자리를 미니플레이어가 덮는다 → 위쪽에 고정
+        .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: "아티스트, 앨범, 곡 검색")
         .task(id: account.server) { await loadArtists(client) }
         .task(id: query) { await search(client) }
         .refreshable { await loadArtists(client) }
