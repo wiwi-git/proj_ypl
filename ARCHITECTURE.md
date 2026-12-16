@@ -237,7 +237,7 @@ Pandol/
 ```
 
 ### 내 음악 서버 (Subsonic) 메모
-- 인증: 요청마다 새 salt `s`, `t = md5(비밀번호 + s)`, `u`, `v=1.16.1`, `c=Pandori`, `f=json`. 비밀번호 자체는 보내지 않는다.
+- 인증: 요청마다 새 salt `s`, `t = md5(비밀번호 + s)`, `u`, `v=1.16.1`, `c=Pandol`, `f=json`. 비밀번호 자체는 보내지 않는다.
   (Navidrome은 이 방식 지원. LDAP 계정처럼 토큰을 못 쓰는 서버는 오류 41)
 - 집 서버는 라즈베리파이 3(램 1GB) + Navidrome(또는 Gonic), **실시간 변환 끔**이 전제다.
   그래서 곡은 항상 `rest/download`로 **원본 그대로** 받고, `stream`·`format`·`maxBitRate`는 쓰지 않는다.

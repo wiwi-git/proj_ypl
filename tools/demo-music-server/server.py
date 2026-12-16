@@ -73,7 +73,7 @@ def public(song):
 
 
 class Handler(BaseHTTPRequestHandler):
-    server_version = "PandoriDemo/1.0"
+    server_version = "PandolDemo/1.0"
 
     def log_message(self, fmt, *args):
         sys.stderr.write("%s %s\n" % (self.command, self.path.split("?")[0]))
