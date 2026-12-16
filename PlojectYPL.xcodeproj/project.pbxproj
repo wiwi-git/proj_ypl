@@ -97,7 +97,7 @@
 				};
 			};
 			buildConfigurationList = 17B72EA72C677ACB00C2CE2A /* Build configuration list for PBXProject "PlojectYPL" */;
-						developmentRegion = en;
+			developmentRegion = en;
 			hasScannedForEncodings = 0;
 			knownRegions = (
 				en,
