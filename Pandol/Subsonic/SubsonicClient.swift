@@ -3,7 +3,9 @@
 //  Pandol
 //
 //  Subsonic REST API 클라이언트. http://www.subsonic.org/pages/api.jsp
-//  인증: 요청마다 새 salt를 만들고 t = md5(비밀번호 + salt)를 보낸다 (비밀번호 자체는 보내지 않음).
+//  인증 두 가지:
+//  - 비밀번호: 요청마다 새 salt를 만들고 t = md5(비밀번호 + salt)를 보낸다 (비밀번호 자체는 보내지 않음).
+//  - API 키: OpenSubsonic `apiKey` 확장. 키만 보내고 u·t·s는 보내지 않는다 (같이 보내면 오류 43).
 //
 
 import CryptoKit
@@ -19,7 +21,10 @@ enum SubsonicError: LocalizedError {
         case let .server(code, message):
             switch code {
             case 40: "아이디 또는 비밀번호가 틀렸습니다"
-            case 41: "이 서버는 토큰 인증을 지원하지 않습니다 (LDAP 계정 등)"
+            case 41: "이 서버는 비밀번호(토큰) 인증을 지원하지 않습니다. API 키로 등록해보세요"
+            case 42: "이 서버는 이 인증 방식을 지원하지 않습니다"
+            case 43: "인증 정보가 겹쳐서 보내졌습니다"
+            case 44: "API 키가 틀렸거나 취소되었습니다"
             case 50: "이 계정에는 권한이 없습니다"
             case 70: "서버에서 찾을 수 없습니다"
             default: message ?? "서버 오류 (\(code))"
@@ -39,13 +44,14 @@ struct SubsonicClient {
     static let timeout: TimeInterval = 30
 
     let server: SubsonicServer
-    let password: String
+    /// 비밀번호 방식이면 비밀번호, API 키 방식이면 API 키
+    let secret: String
     /// 앨범아트 주소용 고정 salt. 매번 바뀌면 주소가 달라져 화면이 다시 그려질 때마다 이미지를 새로 받는다.
     private let imageSalt = SubsonicClient.makeSalt()
 
-    init(server: SubsonicServer, password: String) {
+    init(server: SubsonicServer, secret: String) {
         self.server = server
-        self.password = password
+        self.secret = secret
     }
 
     // MARK: - API
@@ -120,25 +126,34 @@ struct SubsonicClient {
         return envelope.response
     }
 
-    /// `{서버주소}/rest/{endpoint}?u=&t=&s=&v=&c=&f=json&...`
+    /// `{서버주소}/rest/{endpoint}?u=&t=&s=&v=&c=&f=json&...` (API 키 방식은 `apiKey=&v=&c=&f=json&...`)
     func url(_ endpoint: String, _ parameters: [String: String] = [:], salt: String = SubsonicClient.makeSalt()) -> URL {
-        let token = Insecure.MD5.hash(data: Data((password + salt).utf8))
-            .map { String(format: "%02x", $0) }
-            .joined()
-
         var components = URLComponents(
             url: server.url.appending(path: "rest").appending(path: endpoint),
             resolvingAgainstBaseURL: false
         )!
-        components.queryItems = [
-            URLQueryItem(name: "u", value: server.username),
-            URLQueryItem(name: "t", value: token),
-            URLQueryItem(name: "s", value: salt),
+        components.queryItems = authQueryItems(salt: salt) + [
             URLQueryItem(name: "v", value: Self.apiVersion),
             URLQueryItem(name: "c", value: Self.clientName),
             URLQueryItem(name: "f", value: "json"),
         ] + parameters.sorted { $0.key < $1.key }.map { URLQueryItem(name: $0.key, value: $0.value) }
         return components.url!
+    }
+
+    private func authQueryItems(salt: String) -> [URLQueryItem] {
+        switch server.auth {
+        case .apiKey:
+            return [URLQueryItem(name: "apiKey", value: secret)]
+        case .password:
+            let token = Insecure.MD5.hash(data: Data((secret + salt).utf8))
+                .map { String(format: "%02x", $0) }
+                .joined()
+            return [
+                URLQueryItem(name: "u", value: server.username),
+                URLQueryItem(name: "t", value: token),
+                URLQueryItem(name: "s", value: salt),
+            ]
+        }
     }
 
     static func makeSalt() -> String {

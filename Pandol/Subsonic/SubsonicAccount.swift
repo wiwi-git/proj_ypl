@@ -7,7 +7,7 @@ import Foundation
 import Observation
 import Security
 
-/// 등록한 음악 서버. 주소·아이디는 UserDefaults, 비밀번호는 Keychain에 둔다.
+/// 등록한 음악 서버. 주소·아이디·인증 방식은 UserDefaults, 비밀번호나 API 키는 Keychain에 둔다.
 @Observable
 @MainActor
 final class SubsonicAccount {
@@ -24,18 +24,19 @@ final class SubsonicAccount {
            let server = try? JSONDecoder().decode(SubsonicServer.self, from: data) {
             self.server = server
             client = Keychain.password(for: Self.keychainAccount(server))
-                .map { SubsonicClient(server: server, password: $0) }
+                .map { SubsonicClient(server: server, secret: $0) }
         }
     }
 
-    func save(_ server: SubsonicServer, password: String) {
+    /// `secret`: 비밀번호 방식이면 비밀번호, API 키 방식이면 API 키
+    func save(_ server: SubsonicServer, secret: String) {
         if let old = self.server {
             Keychain.deletePassword(for: Self.keychainAccount(old))
         }
-        Keychain.setPassword(password, for: Self.keychainAccount(server))
+        Keychain.setPassword(secret, for: Self.keychainAccount(server))
         UserDefaults.standard.set(try? JSONEncoder().encode(server), forKey: Self.serverKey)
         self.server = server
-        client = SubsonicClient(server: server, password: password)
+        client = SubsonicClient(server: server, secret: secret)
     }
 
     func signOut() {
@@ -47,12 +48,16 @@ final class SubsonicAccount {
         client = nil
     }
 
+    /// 비밀번호 방식은 예전과 같은 이름을 써서, 업데이트 뒤에도 저장된 비밀번호를 그대로 찾는다
     private static func keychainAccount(_ server: SubsonicServer) -> String {
-        "\(server.username)@\(server.url.absoluteString)"
+        switch server.auth {
+        case .password: "\(server.username)@\(server.url.absoluteString)"
+        case .apiKey: "apikey@\(server.url.absoluteString)"
+        }
     }
 }
 
-/// 비밀번호 하나를 넣고 빼는 최소한의 Keychain 래퍼
+/// 비밀번호(또는 API 키) 하나를 넣고 빼는 최소한의 Keychain 래퍼
 enum Keychain {
     private static let service = (Bundle.main.bundleIdentifier ?? "Pandol") + ".subsonic"
 

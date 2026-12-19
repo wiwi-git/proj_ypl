@@ -217,12 +217,12 @@ Pandol/
 │   └── DownloadListSection.swift     다운로드 목록 섹션 + DownloadRow (두 화면 공용), MusicPlayer.play(fileAt:)
 │
 ├── Subsonic/                         내 음악 서버 (Navidrome · Gonic 등 Subsonic API)
-│   ├── SubsonicModels.swift          서버/아티스트/앨범/곡 모델, 응답 봉투. id는 문자열·숫자 모두 받음
+│   ├── SubsonicModels.swift          서버(인증 방식 포함)/아티스트/앨범/곡 모델, 응답 봉투. id는 문자열·숫자 모두 받음
 │   ├── SubsonicClient.swift          ping, artists, albums(ofArtist:), songs(inAlbum:), search, coverArtURL,
 │   │                                   downloadCandidate(for:) → 항상 rest/download(원본). 타임아웃 30초
-│   ├── SubsonicAccount.swift         등록한 서버 (UserDefaults) + 비밀번호 (Keychain), client
+│   ├── SubsonicAccount.swift         등록한 서버 (UserDefaults) + 비밀번호 또는 API 키 (Keychain), client
 │   └── Views/
-│       ├── SubsonicSettingsView.swift   주소 · 아이디 · 비밀번호, 연결 테스트, 저장, 연결 해제
+│       ├── SubsonicSettingsView.swift   주소, 비밀번호/API 키 로그인, 연결 테스트, 저장, 연결 해제
 │       └── SubsonicBrowserView.swift    아티스트 목록 + 검색 → SubsonicArtistView → SubsonicAlbumView
 │                                          SongRow 상태: 받기 / 진행 링 / 받음 ✓ / 실패 / 재생 불가(flac 등)
 │
@@ -237,8 +237,13 @@ Pandol/
 ```
 
 ### 내 음악 서버 (Subsonic) 메모
-- 인증: 요청마다 새 salt `s`, `t = md5(비밀번호 + s)`, `u`, `v=1.16.1`, `c=Pandol`, `f=json`. 비밀번호 자체는 보내지 않는다.
-  (Navidrome은 이 방식 지원. LDAP 계정처럼 토큰을 못 쓰는 서버는 오류 41)
+- 인증은 설정 화면에서 두 방식 중 고른다 (`SubsonicServer.auth`). 공통 파라미터는 `v=1.16.1`, `c=Pandol`, `f=json`.
+  - 비밀번호: 요청마다 새 salt `s`, `t = md5(비밀번호 + s)`, `u`. 비밀번호 자체는 보내지 않는다.
+    (LDAP 계정처럼 토큰을 못 쓰는 서버는 오류 41)
+  - API 키: OpenSubsonic `apiKey` 확장. `apiKey`만 보내고 `u`·`t`·`s`·`p`는 보내지 않는다 (같이 보내면 오류 43, 키가 틀리면 44).
+    Navidrome은 웹 화면의 "Players & API keys"에서 키를 만들고 취소한다. Navidrome 문서가 권장하는 방식.
+  - 비밀번호나 키는 Keychain에 둔다. 비밀번호 방식의 Keychain 이름(`아이디@주소`)은 예전과 같아서, 인증 방식이 없던
+    예전 저장값은 업데이트 뒤에도 비밀번호 방식으로 그대로 읽힌다. API 키는 `apikey@주소`.
 - 집 서버는 라즈베리파이 3(램 1GB) + Navidrome(또는 Gonic), **실시간 변환 끔**이 전제다.
   그래서 곡은 항상 `rest/download`로 **원본 그대로** 받고, `stream`·`format`·`maxBitRate`는 쓰지 않는다.
   iOS가 못 읽는 원본(flac, opus, ogg …)은 받기 버튼을 막고 "재생할 수 없어요"로 표시한다.

@@ -8,12 +8,42 @@
 
 import Foundation
 
-/// 등록한 서버 (비밀번호는 Keychain에 따로 저장)
+/// 서버에 로그인하는 방식
+enum SubsonicAuthMethod: String, Codable, CaseIterable {
+    /// 아이디 + 비밀번호. 서버로는 `t = md5(비밀번호 + salt)` 토큰을 보낸다
+    case password
+    /// OpenSubsonic API 키 (`apiKey`). Navidrome은 웹 화면의 "Players & API keys"에서 만든다
+    case apiKey
+}
+
+/// 등록한 서버 (비밀번호·API 키는 Keychain에 따로 저장)
 struct SubsonicServer: Codable, Equatable {
     var url: URL
+    /// API 키 방식이면 비어 있을 수 있다 (키가 곧 계정)
     var username: String
+    var auth: SubsonicAuthMethod = .password
 
     var displayName: String { url.host() ?? url.absoluteString }
+
+    /// "아이디 · 서버" (API 키 방식이고 아이디가 없으면 "API 키 · 서버")
+    var accountLabel: String {
+        let who = username.isEmpty ? (auth == .apiKey ? "API 키" : "") : username
+        return who.isEmpty ? displayName : "\(who) · \(displayName)"
+    }
+
+    init(url: URL, username: String, auth: SubsonicAuthMethod = .password) {
+        self.url = url
+        self.username = username
+        self.auth = auth
+    }
+
+    /// 인증 방식이 없던 예전 저장값은 비밀번호 방식으로 읽는다
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        url = try container.decode(URL.self, forKey: .url)
+        username = try container.decodeIfPresent(String.self, forKey: .username) ?? ""
+        auth = try container.decodeIfPresent(SubsonicAuthMethod.self, forKey: .auth) ?? .password
+    }
 }
 
 struct SubsonicArtist: Identifiable, Hashable, Decodable {

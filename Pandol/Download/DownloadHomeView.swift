@@ -15,7 +15,7 @@ struct DownloadHomeView: View {
                 NavigationLink(value: Route.subsonic) {
                     MenuRow(
                         title: "내 음악 서버",
-                        subtitle: account.server.map { "\($0.username) · \($0.displayName)" }
+                        subtitle: account.server?.accountLabel
                             ?? "Navidrome 등 Subsonic 호환 서버 연결",
                         systemImage: "server.rack"
                     )

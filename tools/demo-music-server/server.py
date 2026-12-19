@@ -5,6 +5,7 @@ library/ 폴더의 mp3·m4a 태그(제목·아티스트·앨범·트랙)를 읽�
 
     python3 server.py                # 0.0.0.0:4533, 아이디 판돌이 / 비밀번호 demo
     python3 server.py --port 4600 --user me --password secret
+    python3 server.py --api-key demo-key   # API 키 로그인(OpenSubsonic apiKey)도 받기
 
 앱에서는 서버 주소를 http://localhost:4533 (시뮬레이터) 또는 http://<맥 IP>:4533 (같은 와이파이의 iPhone)로 넣는다.
 """
@@ -124,10 +125,19 @@ class Handler(BaseHTTPRequestHandler):
         name = url.path.rsplit("/", 1)[-1].removesuffix(".view")
         if not url.path.startswith("/rest/"):
             return self.send_error(404)
-        if "u" not in q:
-            return self.fail(10, "Required parameter is missing")
-        if not self.authorized(q):
-            return self.fail(40, "Wrong username or password")
+        if "apiKey" in q:
+            # OpenSubsonic apiKeyAuthentication: 다른 인증 파라미터와 같이 오면 43, 키가 틀리면 44
+            if any(k in q for k in ("u", "p", "t", "s")):
+                return self.fail(43, "Multiple conflicting authentication mechanisms provided")
+            if not self.server.cfg.api_key:
+                return self.fail(42, "Provided authentication mechanism not supported")
+            if q["apiKey"] != self.server.cfg.api_key:
+                return self.fail(44, "Invalid API key")
+        else:
+            if "u" not in q:
+                return self.fail(10, "Required parameter is missing")
+            if not self.authorized(q):
+                return self.fail(40, "Wrong username or password")
 
         artists, albums, songs = self.server.library
         if name == "ping":
@@ -174,12 +184,15 @@ def main():
     ap.add_argument("--port", type=int, default=4533)
     ap.add_argument("--user", default="판돌이")
     ap.add_argument("--password", default="demo")
+    ap.add_argument("--api-key", default="", help="주면 이 API 키로도 로그인할 수 있다")
     cfg = ap.parse_args()
     server = ThreadingHTTPServer((cfg.host, cfg.port), Handler)
     server.cfg = cfg
     server.library = build_library()
     artists, albums, songs = server.library
     print(f"데모 서버: http://localhost:{cfg.port}  (아이디 {cfg.user} / 비밀번호 {cfg.password})")
+    if cfg.api_key:
+        print(f"  API 키: {cfg.api_key}")
     print(f"  아티스트 {len(artists)} · 앨범 {len(albums)} · 곡 {len(songs)}")
     for al in albums:
         print(f"  - {al['artist']} / {al['name']} ({al['songCount']}곡)")
