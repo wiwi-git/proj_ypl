@@ -1,4 +1,4 @@
-# App Store 등록 문구 (판돌이 0.0.1)
+# App Store 등록 문구 (판돌이 1.1)
 
 App Store Connect에 칸별로 그대로 붙여 넣을 문구. 코드 블록 안의 글을 복사하면 된다.
 앱은 **Subsonic 호환 서버 클라이언트 + 로컬 음악 플레이어**로 소개한다.
@@ -9,7 +9,7 @@ App Store Connect에 칸별로 그대로 붙여 넣을 문구. 코드 블록 안
 | 번들 ID | dev.duse.pandol |
 | SKU (아무 값, 바꿀 수 없음) | pandol-ios |
 | 기본 언어 | 한국어 |
-| 버전 | 0.0.1 |
+| 버전 | 1.1 (빌드 3). 1.0은 빌드 0.0.1(2)로 출시했고, 1.1부터 스토어 버전과 빌드 버전을 맞춘다 |
 
 ---
 
@@ -51,7 +51,14 @@ https://wiwi.notion.site/Privacy-Policy-43817e31fd978162bf71cdeac1e4b1ab
 
 ---
 
-## 4. 버전 정보 (iOS 앱 0.0.1)
+## 4. 버전 정보 (iOS 앱 1.1)
+
+**이 버전의 새로운 기능** (4000자 이내, 1.1)
+```
+· 내 음악 서버에 API 키로 로그인할 수 있습니다. Navidrome 웹 화면의 "Players & API keys"에서 만든 키를 붙여 넣으면 비밀번호를 기기에 저장하지 않아도 됩니다.
+· 기존 아이디·비밀번호 로그인도 그대로 쓸 수 있습니다.
+· 로그인 오류 안내를 더 자세하게 바꿨습니다.
+```
 
 **프로모션 텍스트** (170자 이내, 심사 없이 언제든 수정 가능)
 ```
@@ -69,7 +76,8 @@ https://wiwi.notion.site/Privacy-Policy-43817e31fd978162bf71cdeac1e4b1ab
 · 원하는 곡만 골라 휴대폰에 저장, 앨범은 한 번에 모두 받기
 · 받은 곡은 인터넷 없이도 재생
 · 집 와이파이에 있는 서버(라즈베리파이, NAS 등)도 연결 가능
-· 비밀번호는 기기의 키체인에만 저장
+· 아이디·비밀번호 또는 API 키로 로그인
+· 비밀번호와 API 키는 기기의 키체인에만 저장
 
 ■ 파일 링크로 받기
 · mp3, m4a, aac, wav, aiff 파일 주소를 붙여 넣으면 바로 저장
@@ -137,7 +145,8 @@ https://wiwi.notion.site/Privacy-Policy-43817e31fd978162bf71cdeac1e4b1ab
 | 연락처 이름·전화·이메일 | 직접 입력 (심사관만 보는 정보) |
 
 **메모** (심사관이 실제로 연결해 볼 수 있게 공개 데모 서버를 안내한다)
-> 2026-12-16 확인: demo.navidrome.org (demo/demo) 접속·아티스트 목록 정상. 제출 직전에 한 번 더 확인할 것.
+> 2026-12-19 확인: demo.navidrome.org (Navidrome 0.65.0, demo/demo) 비밀번호 방식 접속·아티스트 목록 정상. 제출 직전에 한 번 더 확인할 것.
+> API 키는 공개 계정이라 누구나 지우거나 바꿀 수 있으므로 심사 안내에 넣지 않는다.
 
 ```
 판돌이 is a client for self-hosted music servers that implement the Subsonic API
@@ -148,7 +157,8 @@ How to test:
 1. Launch the app. Two sample songs (created by the developer) are already in the list
    ("내 레코드", My records). Tap one to play.
 2. Tap the download button (top right) → "내 음악 서버" (My music server).
-3. Enter the public Navidrome demo server:
+3. Enter the public Navidrome demo server. Keep the login method "비밀번호" (Password),
+   which is the default (the other option, "API 키", is for users' own servers):
      서버 주소 (Server): https://demo.navidrome.org
      아이디 (Username): demo
      비밀번호 (Password): demo
