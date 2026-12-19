@@ -118,12 +118,16 @@ https://wiwi.notion.site/Privacy-Policy-43817e31fd978162bf71cdeac1e4b1ab
 
 ## 5. 스크린샷
 
-`screenshots/` 폴더에 두 가지 크기로 있다. 순서대로 올린다.
+`screenshots/` 폴더에 네 가지 크기로 있다. 순서대로 올린다.
 
 | 칸 | 폴더 | 크기 |
 |---|---|---|
 | iPhone 6.9형 | `screenshots/6.9인치/` | 1320×2868 |
 | iPhone 6.3형 (15.5cm·15.9cm) | `screenshots/6.3인치/` | 1206×2622 |
+| iPhone Duo 바깥 화면 (접힘) | `screenshots/듀오-접힘/` | 1398×2034 |
+| iPhone Duo 안쪽 화면 (펼침, 가로) | `screenshots/듀오-펼침/` | 2853×2007 |
+
+듀오 두 벌은 iPhone Duo 시뮬레이터(iOS 27.3)에서 `xcrun simctl io <기기> screenshot --display=1`(바깥)·`--display=3`(안쪽)으로 원본 해상도 그대로 찍고 알파를 뺐다. 펼친 화면의 재생 화면은 LP와 조작부가 좌우로 놓인다.
 
 1. 내 레코드 목록
 2. LP 재생 화면

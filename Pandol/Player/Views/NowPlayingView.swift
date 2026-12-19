@@ -9,6 +9,7 @@ import SwiftUI
 
 /// 전체 화면 플레이어 (시트).
 /// 도는 원형 디스크 + 가운데 정렬 곡 정보 + 유리 캡슐 컨트롤 패널.
+/// 넓은 화면(펼친 iPhone Duo 등)에서는 디스크를 왼쪽, 곡 정보와 컨트롤을 오른쪽에 둔다.
 struct NowPlayingView: View {
     @Environment(MusicPlayer.self) private var player
     @Environment(\.dismiss) private var dismiss
@@ -18,19 +19,35 @@ struct NowPlayingView: View {
 
     private var track: Track? { player.currentTrack }
 
+    /// 가로로 충분히 넓고 정사각형에 가까우면 좌우 배치. 일반 iPhone(세로)과 접힌 Duo는 세로 배치.
+    static func isWide(_ size: CGSize) -> Bool {
+        size.width >= 640 && size.width >= size.height * 0.9
+    }
+
     var body: some View {
+        GeometryReader { proxy in
+            let isWide = Self.isWide(proxy.size)
+            Group {
+                if isWide {
+                    wideLayout(height: proxy.size.height)
+                } else {
+                    tallLayout
+                }
+            }
+            .frame(width: proxy.size.width, height: proxy.size.height)
+            .background { background(isWide: isWide, width: proxy.size.width) }
+        }
+        .presentationDragIndicator(.visible)
+    }
+
+    // MARK: - Layouts
+
+    private var tallLayout: some View {
         VStack(spacing: 0) {
             Spacer(minLength: 24)
 
-            SpinningDiscView(
-                image: track?.artwork,
-                isSpinning: player.isPlaying,
-                showsGrooves: true,
-                label: track.map { DiscLabel(title: $0.title, artist: $0.artist) }
-            )
-                .shadow(color: .black.opacity(0.3), radius: 30, y: 16)
+            disc
                 .frame(maxWidth: 300)
-                .overlay { TonearmView(isOnRecord: player.isPlaying) }
                 .padding(.horizontal, 16)
 
             Spacer(minLength: 28)
@@ -46,11 +63,37 @@ struct NowPlayingView: View {
             Spacer(minLength: 24)
         }
         .padding(.horizontal, 24)
-        .background { background }
-        .presentationDragIndicator(.visible)
+    }
+
+    private func wideLayout(height: CGFloat) -> some View {
+        HStack(spacing: 48) {
+            disc
+                .frame(maxWidth: min(height * 0.62, 420))
+
+            VStack(spacing: 0) {
+                trackInfo
+                    .padding(.bottom, 28)
+                progressSection
+                    .padding(.bottom, 32)
+                controlPanel
+            }
+            .frame(maxWidth: 440)
+        }
+        .padding(.horizontal, 48)
     }
 
     // MARK: - Sections
+
+    private var disc: some View {
+        SpinningDiscView(
+            image: track?.artwork,
+            isSpinning: player.isPlaying,
+            showsGrooves: true,
+            label: track.map { DiscLabel(title: $0.title, artist: $0.artist) }
+        )
+            .shadow(color: .black.opacity(0.3), radius: 30, y: 16)
+            .overlay { TonearmView(isOnRecord: player.isPlaying) }
+    }
 
     private var trackInfo: some View {
         VStack(spacing: 6) {
@@ -161,7 +204,8 @@ struct NowPlayingView: View {
 
     /// 디스크 뒤에 앨범아트 색이 은은하게 번지는 후광.
     /// 곡이 바뀌면 id가 바뀌어 이전 후광은 흐려지며 사라지고 새 후광이 나타난다 (크로스페이드).
-    private var background: some View {
+    /// 넓은 배치에서는 후광을 디스크가 있는 왼쪽으로 옮긴다.
+    private func background(isWide: Bool, width: CGFloat) -> some View {
         ZStack {
             Color(.systemBackground)
             Group {
@@ -173,11 +217,11 @@ struct NowPlayingView: View {
                     Color.accentColor
                 }
             }
-            .frame(width: 440, height: 440)
+            .frame(width: isWide ? 520 : 440, height: isWide ? 520 : 440)
             .clipShape(Circle())
             .blur(radius: 90)
             .opacity(0.6)
-            .offset(y: -140)
+            .offset(x: isWide ? -width * 0.22 : 0, y: isWide ? 0 : -140)
             .id(track?.id)
             .transition(.opacity)
         }
